@@ -8,11 +8,14 @@ import type { OrchestratorListener, OrchestratorState } from "./OrchestratorStat
 import type { UtteranceLog } from "./utterance-log/UtteranceLog";
 import type { UtteranceOutcome } from "./utterance-log/UtteranceLogEntry";
 
+const DEFAULT_RELEASE_TAIL_MS = 500;
+
 export type OrchestratorDependencies = {
   readonly transcriber: Transcriber;
   readonly interpreter: Interpreter;
   readonly graphStore: GraphStore;
   readonly utteranceLog: UtteranceLog;
+  readonly releaseTailMs?: number;
 };
 
 export class Orchestrator {
@@ -20,16 +23,24 @@ export class Orchestrator {
   private readonly interpreter: Interpreter;
   private readonly graphStore: GraphStore;
   private readonly utteranceLog: UtteranceLog;
+  private readonly releaseTailMs: number;
   private readonly listeners = new Set<OrchestratorListener>();
   private readonly errorMessages = new ErrorMessages();
   private state: OrchestratorState = { status: "idle" };
   private cycle?: Cycle;
 
-  constructor({ transcriber, interpreter, graphStore, utteranceLog }: OrchestratorDependencies) {
+  constructor({
+    transcriber,
+    interpreter,
+    graphStore,
+    utteranceLog,
+    releaseTailMs = DEFAULT_RELEASE_TAIL_MS,
+  }: OrchestratorDependencies) {
     this.transcriber = transcriber;
     this.interpreter = interpreter;
     this.graphStore = graphStore;
     this.utteranceLog = utteranceLog;
+    this.releaseTailMs = releaseTailMs;
   }
 
   getState(): OrchestratorState {
@@ -61,6 +72,9 @@ export class Orchestrator {
   async stopCapture(): Promise<void> {
     const cycle = this.cycle;
     if (this.state.status !== "listening" || cycle === undefined) return;
+
+    await wait(this.releaseTailMs);
+    if (cycle !== this.cycle || this.state.status !== "listening") return;
 
     try {
       this.setState({ status: "transcribing" });
@@ -119,4 +133,8 @@ export class Orchestrator {
     this.state = state;
     for (const listener of this.listeners) listener(state);
   }
+}
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }

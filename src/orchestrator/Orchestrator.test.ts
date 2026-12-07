@@ -11,7 +11,13 @@ function setup() {
   const transcriber = new FakeTranscriber();
   const interpreter = new FakeInterpreter();
   const graphStore = new GraphStore();
-  const orchestrator = new Orchestrator({ transcriber, interpreter, graphStore, utteranceLog: new UtteranceLog() });
+  const orchestrator = new Orchestrator({
+    transcriber,
+    interpreter,
+    graphStore,
+    utteranceLog: new UtteranceLog(),
+    releaseTailMs: 0,
+  });
   const statuses: CycleStatus[] = [];
   orchestrator.subscribe((state) => statuses.push(state.status));
   return { transcriber, interpreter, graphStore, orchestrator, statuses };
@@ -71,7 +77,7 @@ describe("Orchestrator", () => {
       expect(orchestrator.getState().status).toBe("listening");
 
       const cycle = orchestrator.stopCapture();
-      expect(orchestrator.getState().status).toBe("transcribing");
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
 
       transcriber.transcript.resolve("what about a subscription");
       await vi.waitFor(() => expect(orchestrator.getState().status).toBe("interpreting"));
@@ -85,6 +91,59 @@ describe("Orchestrator", () => {
       const { orchestrator, statuses } = setup();
       await orchestrator.stopCapture();
       expect(statuses).toEqual([]);
+    });
+  });
+
+  describe("Transcriber only stopped after release tail", () => {
+    it("when releasing, then the transcriber is stopped only after the tail", async () => {
+      // given
+      const { transcriber, orchestrator } = setup();
+      orchestrator.startCapture("en-US");
+
+      // when
+      void orchestrator.stopCapture();
+
+      // then
+      expect(transcriber.stopCount).toBe(0);
+      await vi.waitFor(() => expect(transcriber.stopCount).toBe(1));
+    });
+
+    it("when cancelling during the tail, then nothing is transcribed", async () => {
+      // given
+      const { transcriber, interpreter, orchestrator } = setup();
+      transcriber.transcript.resolve("what about a subscription");
+      orchestrator.startCapture("en-US");
+
+      // when
+      const cycle = orchestrator.stopCapture();
+      orchestrator.cancel();
+      await cycle;
+
+      // then
+      expect(orchestrator.getState().status).toBe("idle");
+      expect(transcriber.cancelCount).toBe(1);
+      expect(transcriber.stopCount).toBe(0);
+      expect(interpreter.calls).toHaveLength(0);
+    });
+
+    it("when pressing during the tail, then no new utterance starts and the transcriber is stopped once", async () => {
+      // given
+      const { transcriber, interpreter, orchestrator } = setup();
+      transcriber.transcript.resolve("what about a subscription");
+      orchestrator.startCapture("en-US");
+      const cycle = orchestrator.stopCapture();
+
+      // when
+      orchestrator.startCapture("en-US");
+      void orchestrator.stopCapture();
+      await vi.waitFor(() => expect(interpreter.calls).toHaveLength(1));
+      interpreter.result.resolve({ operations: [{ type: "add_node", text: "Subscription" }] });
+      await cycle;
+
+      // then
+      expect(transcriber.startedWith).toEqual(["en-US"]);
+      expect(transcriber.stopCount).toBe(1);
+      expect(interpreter.calls[0].transcript).toBe("what about a subscription");
     });
   });
 
@@ -113,10 +172,11 @@ describe("Orchestrator", () => {
       expect(orchestrator.getState().status).toBe("interpreting");
     });
 
-    it("when capture starts while transcribing, then it is ignored", () => {
+    it("when capture starts while transcribing, then it is ignored", async () => {
       const { transcriber, orchestrator } = setup();
       orchestrator.startCapture("en-US");
       void orchestrator.stopCapture();
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
       orchestrator.startCapture("en-US");
       expect(transcriber.startedWith).toEqual(["en-US"]);
       expect(orchestrator.getState().status).toBe("transcribing");
@@ -166,6 +226,7 @@ describe("Orchestrator", () => {
       const before = graphStore.getGraph();
       orchestrator.startCapture("en-US");
       const cycle = orchestrator.stopCapture();
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
       transcriber.transcript.reject(new Error("microphone denied"));
       await cycle;
       expect(orchestrator.getState().status).toBe("idle");
@@ -198,6 +259,7 @@ describe("Orchestrator", () => {
       const { transcriber, orchestrator } = setup();
       orchestrator.startCapture("en-US");
       const cycle = orchestrator.stopCapture();
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
       transcriber.transcript.reject(new Error("network"));
       await cycle;
       orchestrator.startCapture("en-US");
@@ -210,6 +272,7 @@ describe("Orchestrator", () => {
       const { transcriber, orchestrator } = setup();
       orchestrator.startCapture("en-US");
       const cycle = orchestrator.stopCapture();
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
       transcriber.transcript.reject(new TranscriptionError("microphone-denied"));
       await cycle;
       expect(orchestrator.getState().errorMessage).toBe(
@@ -233,6 +296,7 @@ describe("Orchestrator", () => {
       const { transcriber, interpreter, orchestrator } = setup();
       orchestrator.startCapture("en-US");
       const cycle = orchestrator.stopCapture();
+      await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
       orchestrator.cancel();
       transcriber.transcript.resolve("what about a subscription");
       await cycle;
