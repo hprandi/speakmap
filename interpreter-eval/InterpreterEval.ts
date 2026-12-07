@@ -1,5 +1,5 @@
 import type { Graph } from "../src/domain/Graph";
-import { InterpretationError, type Interpreter } from "../src/domain/Interpreter";
+import { InterpretationError, type InterpretationResult, type Interpreter } from "../src/domain/Interpreter";
 import { GraphStore } from "../src/editor/GraphStore";
 import type { CaseFile, EvalCase } from "./CaseFile";
 import { MapMatcher } from "./MapMatcher";
@@ -20,6 +20,7 @@ export type CaseResult = {
   readonly runs: number;
   readonly passed: number;
   readonly failures: readonly FailingOutcome[];
+  readonly durationsMs: readonly number[];
 };
 
 export type SkippedCase = {
@@ -84,10 +85,12 @@ const MODEL_OUTCOME_FAILURES = new Set(["refused", "malformed-response"]);
 export class InterpreterEval {
   private readonly interpreter: Interpreter;
   private readonly matcher: MapMatcher;
+  private readonly now: () => number;
 
-  constructor(interpreter: Interpreter, matcher: MapMatcher = new MapMatcher()) {
+  constructor(interpreter: Interpreter, matcher: MapMatcher = new MapMatcher(), now: () => number = () => performance.now()) {
     this.interpreter = interpreter;
     this.matcher = matcher;
+    this.now = now;
   }
 
   async run(
@@ -120,11 +123,13 @@ export class InterpreterEval {
     reportRun: (run: number) => void,
   ): Promise<CaseResult> {
     let passed = 0;
+    const durationsMs: number[] = [];
     const failures = new Map<string, { outcome: RunOutcome; count: number }>();
 
     for (let run = 1; run <= runs; run++) {
       reportRun(run);
-      const { graph, outcome } = await this.runOnce(file, evalCase, run);
+      const { graph, outcome, durationMs } = await this.runOnce(file, evalCase, run);
+      durationsMs.push(durationMs);
       if (this.matcher.matches(graph, evalCase.expectedGraph)) {
         passed++;
         continue;
@@ -141,18 +146,24 @@ export class InterpreterEval {
       runs,
       passed,
       failures: [...failures.values()].sort((first, second) => second.count - first.count),
+      durationsMs,
     };
   }
 
-  private async runOnce(file: string, evalCase: EvalCase, run: number): Promise<{ graph: Graph; outcome: RunOutcome }> {
-    const unchanged = (message: string) => ({
-      graph: evalCase.inputGraph,
-      outcome: { kind: "message", message } as const,
-    });
+  private async runOnce(
+    file: string,
+    evalCase: EvalCase,
+    run: number,
+  ): Promise<{ graph: Graph; outcome: RunOutcome; durationMs: number }> {
+    const startedAt = this.now();
+    const answer = await this.interpret(file, evalCase, run);
+    const durationMs = Math.round(this.now() - startedAt);
+    return { ...grade(evalCase, answer), durationMs };
+  }
 
-    let interpretation;
+  private async interpret(file: string, evalCase: EvalCase, run: number): Promise<InterpretationResult | ModelFailure> {
     try {
-      interpretation = await this.interpreter.interpret(
+      return await this.interpreter.interpret(
         evalCase.transcript,
         evalCase.inputGraph,
         evalCase.language,
@@ -160,20 +171,27 @@ export class InterpreterEval {
       );
     } catch (error) {
       if (error instanceof InterpretationError && MODEL_OUTCOME_FAILURES.has(error.reason)) {
-        return unchanged(error.message);
+        return { failure: error.message };
       }
       throw new EvalStoppedError(file, evalCase.id, run, error instanceof Error ? error.message : String(error));
     }
-
-    if ("error" in interpretation) return unchanged(interpretation.error.message);
-
-    const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
-    const store = new GraphStore(evalCase.inputGraph, history);
-    const applied = store.apply(interpretation.operations);
-    if (!applied.ok) return unchanged(`Rejected: ${applied.reason}`);
-
-    return { graph: applied.graph, outcome: { kind: "map", graph: applied.graph } };
   }
+}
+
+type ModelFailure = { readonly failure: string };
+
+function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure): { graph: Graph; outcome: RunOutcome } {
+  const unchanged = (message: string) => ({ graph: evalCase.inputGraph, outcome: { kind: "message", message } as const });
+
+  if ("failure" in answer) return unchanged(answer.failure);
+  if ("error" in answer) return unchanged(answer.error.message);
+
+  const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
+  const store = new GraphStore(evalCase.inputGraph, history);
+  const applied = store.apply(answer.operations);
+  if (!applied.ok) return unchanged(`Rejected: ${applied.reason}`);
+
+  return { graph: applied.graph, outcome: { kind: "map", graph: applied.graph } };
 }
 
 function select(files: readonly CaseFile[], caseIds: readonly string[]): SelectedCase[] {

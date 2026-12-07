@@ -52,9 +52,10 @@ The eval first prints what it will run (cases, runs, files, model, effort and pr
 Succeeded: 16
 Failed:    2  (2026-11-25:U4, 2026-11-25:U7)
 Skipped:   0
+Time:      median 1.9 s, p90 3.2 s, max 4.1 s per interpretation
 Details:   interpreter-eval/results/<time>.json
 ```
 
-A case succeeds only when every run passes. The details file (not committed) holds each case's rate and each distinct failing outcome with its count: the resulting map, or the error or rejection message when the map did not change. It also records the model, the effort and a fingerprint of the system prompt.
+A case succeeds only when every run passes. `Time` is how long the interpreter took to answer, useful to compare models and efforts. The details file (not committed) holds each case's rate and each distinct failing outcome with its count: the resulting map, or the error or rejection message when the map did not change. It also records each run's interpretation time, the model, the effort and a fingerprint of the system prompt.
 
 The eval stops, without rates, when the API cannot be reached, the key is invalid, a case file is broken or a selected case does not exist.
