@@ -1,12 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { ClaudeInterpreter, EFFORT, MODEL } from "../src/interpreter/claude/ClaudeInterpreter";
 import { SYSTEM_PROMPT } from "../src/interpreter/claude/SystemPrompt";
 import { CaseFileError, loadCaseFile } from "./CaseFile";
-import { formatReport, resultFileContent } from "./EvalReport";
+import { formatPlan, formatStep, formatSummary, resultFileContent } from "./EvalReport";
 import { EvalSelectionError, EvalStoppedError, InterpreterEval } from "./InterpreterEval";
 
 const DEFAULT_RUNS = 3;
@@ -33,16 +33,43 @@ async function main(): Promise<void> {
     fail(`No Anthropic API key. Set ANTHROPIC_API_KEY in the shell or in ${ENV_FILE} at the repository root.`);
   }
 
+  const promptFingerprint = createHash("sha256").update(SYSTEM_PROMPT).digest("hex").slice(0, 12);
+  const progressLine = new ProgressLine();
   const interpreterEval = new InterpreterEval(new ClaudeInterpreter(new Anthropic()));
-  const result = await interpreterEval.run(files, { caseIds: values.case, runs });
-  console.log(formatReport(result));
+  let result;
+  try {
+    result = await interpreterEval.run(files, { caseIds: values.case, runs }, {
+      onStart: (plan) => console.log(formatPlan(plan, files.map((file) => file.name), { model: MODEL, effort: EFFORT, promptFingerprint })),
+      onRun: (step) => progressLine.show(formatStep(step)),
+    });
+  } finally {
+    progressLine.clear();
+  }
 
   const time = new Date().toISOString();
   mkdirSync(RESULTS_FOLDER, { recursive: true });
   const resultPath = join(RESULTS_FOLDER, `${time.replaceAll(":", "-")}.json`);
-  const promptFingerprint = createHash("sha256").update(SYSTEM_PROMPT).digest("hex").slice(0, 12);
   writeFileSync(resultPath, resultFileContent(result, { time, model: MODEL, effort: EFFORT, promptFingerprint, runsPerCase: runs }));
-  console.log(`Saved to ${resultPath}`);
+  console.log(`\n${formatSummary(result, relative(process.cwd(), resultPath))}`);
+}
+
+class ProgressLine {
+  private readonly overwrites = process.stdout.isTTY;
+  private shown = false;
+
+  show(line: string): void {
+    if (!this.overwrites) {
+      console.log(line);
+      return;
+    }
+    process.stdout.write(`\r\x1b[2K${line}`);
+    this.shown = true;
+  }
+
+  clear(): void {
+    if (this.shown) process.stdout.write("\r\x1b[2K");
+    this.shown = false;
+  }
 }
 
 function caseFilesInFolder(): string[] {

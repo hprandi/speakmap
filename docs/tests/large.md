@@ -46,6 +46,15 @@ A plain id selects that id in every file; `<file>:<id>` selects it in one file.
 
 ### Results
 
-The report prints each case with its rate and each distinct failing outcome with its count: the resulting map, or the error or rejection message when the map did not change. Each completed eval is also saved to `interpreter-eval/results/<time>.json` (not committed), with the model, the effort and a fingerprint of the system prompt.
+The eval first prints what it will run (cases, runs, files, model, effort and prompt fingerprint), then a progress line such as `Currently running 2026-11-25:U14 run 2/3 [12/75]`. At the end it prints a short summary:
+
+```text
+Succeeded: 16
+Failed:    2  (2026-11-25:U4, 2026-11-25:U7)
+Skipped:   0
+Details:   interpreter-eval/results/<time>.json
+```
+
+A case succeeds only when every run passes. The details file (not committed) holds each case's rate and each distinct failing outcome with its count: the resulting map, or the error or rejection message when the map did not change. It also records the model, the effort and a fingerprint of the system prompt.
 
 The eval stops, without rates, when the API cannot be reached, the key is invalid, a case file is broken or a selected case does not exist.

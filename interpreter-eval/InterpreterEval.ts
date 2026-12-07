@@ -37,6 +37,29 @@ export type EvalOptions = {
   readonly runs: number;
 };
 
+export type EvalPlan = {
+  readonly cases: number;
+  readonly runsPerCase: number;
+  readonly calls: number;
+  readonly skipped: readonly SkippedCase[];
+};
+
+export type EvalStep = {
+  readonly file: string;
+  readonly id: string;
+  readonly run: number;
+  readonly runsPerCase: number;
+  readonly call: number;
+  readonly calls: number;
+};
+
+export type EvalProgressListener = {
+  readonly onStart: (plan: EvalPlan) => void;
+  readonly onRun: (step: EvalStep) => void;
+};
+
+const SILENT: EvalProgressListener = { onStart: () => {}, onRun: () => {} };
+
 export class EvalSelectionError extends Error {
   constructor(message: string) {
     super(message);
@@ -67,25 +90,40 @@ export class InterpreterEval {
     this.matcher = matcher;
   }
 
-  async run(files: readonly CaseFile[], options: EvalOptions): Promise<EvalResult> {
+  async run(
+    files: readonly CaseFile[],
+    options: EvalOptions,
+    progress: EvalProgressListener = SILENT,
+  ): Promise<EvalResult> {
     const selected = select(files, options.caseIds);
     const reviewed = selected.filter(({ evalCase }) => evalCase.status === "reviewed");
     const skipped = selected
       .filter(({ evalCase }) => evalCase.status === "draft")
       .map(({ file, evalCase }) => ({ file, id: evalCase.id }));
 
+    const calls = reviewed.length * options.runs;
+    progress.onStart({ cases: reviewed.length, runsPerCase: options.runs, calls, skipped });
+
     const cases: CaseResult[] = [];
-    for (const { file, evalCase } of reviewed) {
-      cases.push(await this.runCase(file, evalCase, options.runs));
+    for (const [index, { file, evalCase }] of reviewed.entries()) {
+      const reportRun = (run: number) =>
+        progress.onRun({ file, id: evalCase.id, run, runsPerCase: options.runs, call: index * options.runs + run, calls });
+      cases.push(await this.runCase(file, evalCase, options.runs, reportRun));
     }
     return { cases, skipped };
   }
 
-  private async runCase(file: string, evalCase: EvalCase, runs: number): Promise<CaseResult> {
+  private async runCase(
+    file: string,
+    evalCase: EvalCase,
+    runs: number,
+    reportRun: (run: number) => void,
+  ): Promise<CaseResult> {
     let passed = 0;
     const failures = new Map<string, { outcome: RunOutcome; count: number }>();
 
     for (let run = 1; run <= runs; run++) {
+      reportRun(run);
       const { graph, outcome } = await this.runOnce(file, evalCase, run);
       if (this.matcher.matches(graph, evalCase.expectedGraph)) {
         passed++;
