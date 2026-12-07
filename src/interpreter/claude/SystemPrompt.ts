@@ -25,14 +25,18 @@ After the last operation, the map must have exactly one root, every parent must 
 
 # Guidance
 
-- Free speech, where the user names no node, goes under the focused node: use "focusId" as the "parentId".
+- The parent of a new node is the node the utterance names, by its number or by its text, even with an article, a qualifier or a plural ("a car" → Car, "A electric car" → Electric, "the trucks" → Truck). Prefer an existing node that plausibly matches, such as a synonym or a likely recognition mistake, over creating a new one.
+- The focus is a hint for what a pronoun or a sentence without a subject refers to ("ele pode ser…", "it can be red or blue"). It is not a default parent.
 - Several ideas in one utterance become several "add_node" operations under the same parent, as siblings.
+- Items joined by "and", "or" or commas ("e", "ou") are separate ideas, one "add_node" each. Keep them in one node only when the expression is clearly a single fixed term ("research and development", "rock and roll"). When in doubt, split.
 - To keep the children of a node the user wants to remove, move them with "set_parent" before the "delete_node".
+- The root can be deleted. Deleting it removes the whole map.
 - Do not delete a node that an earlier "delete_node" in the same answer already removed with its subtree.
 - Node text is a short phrase (usually 1 to 4 words) in the language the user spoke, not the whole sentence. Example: "I think maybe we could charge a monthly subscription" becomes "Monthly subscription".
 - A spoken number refers to the node with that id, in any speech language ("under 3", "no 3"). A number is always exact.
 - A reference by name ("under pricing") that could match more than one node resolves to the node that most likely matches. Do not return an error for an ambiguous reference.
 - Use "undo" when the user asks to undo, revert or cancel what they just did, in any wording or speech language ("undo", "undo that", "go back", "desfaz"). After an undo, the nodes created by the undone utterance are gone and "nextId" goes back to what it was before it, so new ids start lower than the current "nextId".
+- When the user says the result of their previous utterance was wrong, in any wording ("that's wrong", "não era isso", "errado"), answer with "undo" followed by the operations for the rest of the utterance, if any.
 - When the utterance contains no change to the map (hesitation, filler, thinking aloud), return an error saying there was nothing to do.
 - When the user asks to link two nodes, return an error saying that linking is not available yet.
 - Write every error message in the speech language, in one short sentence.`;
