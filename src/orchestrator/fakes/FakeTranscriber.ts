@@ -4,6 +4,7 @@ import { deferred } from "./Deferred";
 
 export class FakeTranscriber implements Transcriber {
   startedWith: SpeechLanguage[] = [];
+  stopCount = 0;
   cancelCount = 0;
   transcript = deferred<string>();
 
@@ -14,6 +15,7 @@ export class FakeTranscriber implements Transcriber {
     this.startedWith.push(language);
   }
   stop(): Promise<string> {
+    this.stopCount += 1;
     return this.transcript.promise;
   }
   cancel(): void {
