@@ -9,6 +9,7 @@ import { SYSTEM_PROMPT } from "./SystemPrompt";
 
 export const MODEL = "claude-haiku-5-5";
 export const MAX_TOKENS = 16000
+export const EFFORT = "low";
 
 export type MessagesClient = Pick<Anthropic, "messages">;
 
@@ -37,7 +38,7 @@ export class ClaudeInterpreter implements Interpreter {
           model: MODEL,
           max_tokens: MAX_TOKENS,
           system: SYSTEM_PROMPT,
-          output_config: { effort: "low", format: zodOutputFormat(OutputSchema) },
+          output_config: { effort: EFFORT, format: zodOutputFormat(OutputSchema) },
           messages: [{ role: "user", content: this.userMessage(transcript, graph, language) }],
         },
         { signal },
