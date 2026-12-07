@@ -1,0 +1,1720 @@
+{
+  "cases": [
+    {
+      "id": "U1",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "let's start with",
+      "inputGraph": {
+        "nodes": [],
+        "nextId": 1
+      },
+      "expectedGraph": {
+        "nodes": [],
+        "nextId": 1
+      },
+      "note": "Recorded: interpretation-error (Nada a fazer: a frase não indica nenhum nó para o mapa.)."
+    },
+    {
+      "id": "U2",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "Vamos começar com construção",
+      "inputGraph": {
+        "nodes": [],
+        "nextId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          }
+        ],
+        "nextId": 2,
+        "focusId": 1
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U3",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "e ela pode ser grande ou pequena",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          }
+        ],
+        "nextId": 2,
+        "focusId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Grande",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Pequena",
+            "parentId": 1
+          }
+        ],
+        "nextId": 4,
+        "focusId": 3
+      },
+      "note": "Recorded: applied. Flagged: interpretation. Aqui, ele deveria ter separado em grande e pequena, e ele resolveu sozinho converter para tamanho. \n\nÉ que o modelo não tá conseguindo entender direito quando eu uso \"e\", e geralmente quer dizer dois itens diferentes."
+    },
+    {
+      "id": "U4",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "incorreto grande ou pequena deveriam ser dois filhos",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          }
+        ],
+        "nextId": 3,
+        "focusId": 2
+      },
+      "previousGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          }
+        ],
+        "nextId": 2,
+        "focusId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Grande",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Pequena",
+            "parentId": 1
+          }
+        ],
+        "nextId": 4,
+        "focusId": 3
+      },
+      "note": "Recorded: applied. Flagged: interpretation. Aqui, ele ignorou o incorreto. Tem que ficar um insight para a gente de que, quando o usuário indicar que um erro aconteceu, provavelmente isso significa um undo."
+    },
+    {
+      "id": "U5",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "Apague o nodo dois e o nodo três e quatro devem passar a ser filhos",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 1
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 1
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "note": "Recorded: applied. Flagged: interpretation. Aqui, ele simplesmente esqueceu de mover o 3, e ele acabou apagado."
+    },
+    {
+      "id": "U6",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "desfaz",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 1
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "previousGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U7",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção pode ser civil ou do exército",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 5,
+        "focusId": 4
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U8",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "os itens 5 e 6 deveriam ser filhos um",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 4
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 4
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "note": "Recorded: interpretation-error (Ligar dois nós ainda não está disponível.)."
+    },
+    {
+      "id": "U10",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "os itens 5 e 6 ambos deveriam ser filhos do item um",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 4
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 4
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U12",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "desfaz",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Pode ser grande",
+            "parentId": 6
+          }
+        ],
+        "nextId": 8,
+        "focusId": 7
+      },
+      "previousGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U13",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "o exército pode ser de guerra ou de marinha",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          }
+        ],
+        "nextId": 7,
+        "focusId": 6
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          }
+        ],
+        "nextId": 9,
+        "focusId": 8
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U14",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção também tem um custo",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          }
+        ],
+        "nextId": 9,
+        "focusId": 8
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "note": "Recorded: applied. Flagged: interpretation. Aqui, ele não entendeu o que eu tava falando da construção. O nosso algoritmo de escolher aonde colocar tá ficando meio ruim. Talvez a gente tivesse que considerar que, em casos de ambiguidade, a IA deveria perguntar pro usuário aonde vai."
+    },
+    {
+      "id": "U15",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "o custo deveria ser filho de construção",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 8
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U16",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remova o item exército",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 6,
+            "text": "Exército",
+            "parentId": 1
+          },
+          {
+            "id": 7,
+            "text": "Guerra",
+            "parentId": 6
+          },
+          {
+            "id": 8,
+            "text": "Marinha",
+            "parentId": 6
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U17",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção grande pode ser muito grande ou pouco grande",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          },
+          {
+            "id": 10,
+            "text": "Muito grande",
+            "parentId": 3
+          },
+          {
+            "id": 11,
+            "text": "Pouco grande",
+            "parentId": 3
+          }
+        ],
+        "nextId": 12,
+        "focusId": 11
+      },
+      "note": "Recorded: interpretation-error (Nada a fazer: o áudio foi apenas uma reflexão, sem alteração no mapa.). Flagged: interpretation. Ele deveria ter adicionado esses itens no item 3."
+    },
+    {
+      "id": "U18",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remova o",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "note": "Recorded: interpretation-error (Não há nenhuma alteração no mapa: não foi dito qual nó remover.)."
+    },
+    {
+      "id": "U19",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remova o item 1",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [],
+        "nextId": 10
+      },
+      "note": "Recorded: interpretation-error (Não é possível remover o nó raiz, pois o mapa precisa ter uma raiz.). Flagged: interpretation. Ele deveria ter deixado remover a raiz."
+    },
+    {
+      "id": "U20",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remova o item 5 e o item 9",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          },
+          {
+            "id": 5,
+            "text": "Civil",
+            "parentId": 1
+          },
+          {
+            "id": 9,
+            "text": "Custo",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 9
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U21",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remova o item 3 e o item 4",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          },
+          {
+            "id": 3,
+            "text": "Grande",
+            "parentId": 2
+          },
+          {
+            "id": 4,
+            "text": "Pequena",
+            "parentId": 2
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U22",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "remover tem dois",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 2,
+            "text": "Tamanho",
+            "parentId": 1
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U23",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção pode ser rural ou de cidade",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          }
+        ],
+        "nextId": 10,
+        "focusId": 1
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          }
+        ],
+        "nextId": 12,
+        "focusId": 11
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U24",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção Rural pode ser animal ou vegetal",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          }
+        ],
+        "nextId": 12,
+        "focusId": 11
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          }
+        ],
+        "nextId": 14,
+        "focusId": 13
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U26",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "uma construção pode ser nacional ou internacional",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          }
+        ],
+        "nextId": 14,
+        "focusId": 13
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 1
+          },
+          {
+            "id": 15,
+            "text": "Internacional",
+            "parentId": 1
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U28",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "o item 15 deveria ser chamado teste",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 13
+          },
+          {
+            "id": 15,
+            "text": "Internacional",
+            "parentId": 13
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 13
+          },
+          {
+            "id": 15,
+            "text": "Teste",
+            "parentId": 13
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "note": "Recorded: applied."
+    },
+    {
+      "id": "U31",
+      "status": "reviewed",
+      "language": "pt-BR",
+      "transcript": "desfaz de novo",
+      "inputGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 13
+          },
+          {
+            "id": 15,
+            "text": "Teste",
+            "parentId": 13
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "previousGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 13
+          },
+          {
+            "id": 15,
+            "text": "Internacional",
+            "parentId": 13
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "expectedGraph": {
+        "nodes": [
+          {
+            "id": 1,
+            "text": "Construção"
+          },
+          {
+            "id": 10,
+            "text": "Rural",
+            "parentId": 1
+          },
+          {
+            "id": 11,
+            "text": "Cidade",
+            "parentId": 1
+          },
+          {
+            "id": 12,
+            "text": "Animal",
+            "parentId": 10
+          },
+          {
+            "id": 13,
+            "text": "Vegetal",
+            "parentId": 10
+          },
+          {
+            "id": 14,
+            "text": "Nacional",
+            "parentId": 13
+          },
+          {
+            "id": 15,
+            "text": "Internacional",
+            "parentId": 13
+          }
+        ],
+        "nextId": 16,
+        "focusId": 15
+      },
+      "note": "Recorded: applied."
+    }
+  ]
+}

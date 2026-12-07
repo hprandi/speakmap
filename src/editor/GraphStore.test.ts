@@ -45,6 +45,41 @@ describe("GraphStore", () => {
     });
   });
 
+  describe("Store can start from a given state", () => {
+    const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, nextId: 2 };
+    const productWithSize: Graph = {
+      nodes: [
+        { id: 1, text: "Product" },
+        { id: 2, text: "Size", parentId: 1 },
+      ],
+      focusId: 2,
+      nextId: 3,
+    };
+
+    it("when created with a map, then the map is that map", () => {
+      // given
+      const store = new GraphStore(productWithSize);
+
+      // when
+      const graph = store.getGraph();
+
+      // then
+      expect(graph).toEqual(productWithSize);
+    });
+
+    it("when created with a history and the utterance is an undo, then the map goes back to the last map of the history", () => {
+      // given
+      const store = new GraphStore(productWithSize, [productOnly]);
+
+      // when
+      const result = store.apply([undo]);
+
+      // then
+      expect(result.ok).toBe(true);
+      expect(store.getGraph()).toEqual(productOnly);
+    });
+  });
+
   describe("Operations from one utterance apply all or nothing", () => {
     it("when the operations are valid, then the map is replaced", () => {
       // given

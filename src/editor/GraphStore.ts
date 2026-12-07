@@ -5,12 +5,18 @@ import { OperationApplier, type ApplyResult, type EditOperation } from "./Operat
 export type GraphListener = (graph: Graph) => void;
 
 export class GraphStore {
-  private graph: Graph = EMPTY_GRAPH;
-  private history: Graph[] = [];
+  private graph: Graph;
+  private history: Graph[];
   private readonly listeners = new Set<GraphListener>();
   private readonly applier: OperationApplier;
 
-  constructor(applier: OperationApplier = new OperationApplier()) {
+  constructor(
+    graph: Graph = EMPTY_GRAPH,
+    history: readonly Graph[] = [],
+    applier: OperationApplier = new OperationApplier(),
+  ) {
+    this.graph = graph;
+    this.history = [...history];
     this.applier = applier;
   }
 

@@ -1,6 +1,7 @@
 # Logs
 logs
 *.log
+interpreter-eval/results/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
