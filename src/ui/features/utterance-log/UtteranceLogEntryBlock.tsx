@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { InterpretationResult } from "../../../domain/Interpreter";
-import type { ErrorKind, UtteranceLogEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
+import type { ErrorKind, UtteranceEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
 import { FlagErrorDialog } from "./FlagErrorDialog";
 
 type UtteranceLogEntryBlockProps = {
-  readonly entry: UtteranceLogEntry;
+  readonly entry: UtteranceEntry;
   readonly onFlagErrors: (flaggedErrors: readonly ErrorKind[], errorNote: string) => void;
 };
 

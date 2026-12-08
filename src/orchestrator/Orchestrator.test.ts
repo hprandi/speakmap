@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { TranscriptionError } from "../domain/Transcriber";
+import type { Graph } from "../domain/Graph";
+import type { Operation } from "../domain/Operation";
 import { GraphStore } from "../editor/GraphStore";
+import { MapFileCodec } from "../editor/MapFileCodec";
 import { FakeInterpreter } from "./fakes/FakeInterpreter";
 import { FakeTranscriber } from "./fakes/FakeTranscriber";
 import { Orchestrator } from "./Orchestrator";
@@ -11,16 +14,17 @@ function setup() {
   const transcriber = new FakeTranscriber();
   const interpreter = new FakeInterpreter();
   const graphStore = new GraphStore();
+  const utteranceLog = new UtteranceLog();
   const orchestrator = new Orchestrator({
     transcriber,
     interpreter,
     graphStore,
-    utteranceLog: new UtteranceLog(),
+    utteranceLog,
     releaseTailMs: 0,
   });
   const statuses: CycleStatus[] = [];
   orchestrator.subscribe((state) => statuses.push(state.status));
-  return { transcriber, interpreter, graphStore, orchestrator, statuses };
+  return { transcriber, interpreter, graphStore, utteranceLog, orchestrator, statuses };
 }
 
 /** Runs a cycle up to the interpreter call. The cycle is wrapped because awaiting a returned promise would wait for it. */
@@ -31,6 +35,32 @@ async function speakUntilInterpreting(context: ReturnType<typeof setup>, transcr
   await vi.waitFor(() => expect(context.interpreter.calls).toHaveLength(1));
   return { cycle };
 }
+
+/** Runs a whole cycle whose interpretation returns the given operations. */
+async function speak(context: ReturnType<typeof setup>, transcript: string, operations: Operation[]) {
+  context.transcriber.transcript.resolve(transcript);
+  context.interpreter.result.resolve({ operations });
+  context.orchestrator.startCapture("en-US");
+  await context.orchestrator.stopCapture();
+}
+
+const loadedMap: Graph = {
+  nodes: [
+    { id: 1, text: "Business" },
+    { id: 3, text: "Pricing", parentId: 1 },
+  ],
+  focusId: 3,
+  nextId: 7,
+};
+const loadedHistory: Graph[] = [{ nodes: [{ id: 1, text: "Business" }], focusId: 1, nextId: 2 }];
+const validFile = new MapFileCodec().encode(loadedMap, loadedHistory, new Date("2026-12-08T14:30:00.000Z"));
+const fileWithMissingParent = JSON.stringify({
+  format: "speakmap-map",
+  version: 1,
+  savedAt: "2026-12-08T14:30:00.000Z",
+  map: { nodes: [{ id: 1, text: "Business" }, { id: 2, text: "Pricing", parentId: 9 }], nextId: 3 },
+  history: [],
+});
 
 describe("Orchestrator", () => {
   describe("One utterance, one cycle", () => {
@@ -323,6 +353,154 @@ describe("Orchestrator", () => {
       context.interpreter.result.reject(new Error("aborted"));
       await cycle;
       expect(context.orchestrator.getState().errorMessage).toBeUndefined();
+    });
+  });
+
+  describe("Map can be loaded from a file", () => {
+    it("when a valid file is loaded, then the map and its history are replaced", async () => {
+      // given
+      const context = setup();
+      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
+
+      // when
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // then
+      expect(context.graphStore.getGraph()).toEqual(loadedMap);
+      expect(context.graphStore.getHistory()).toEqual(loadedHistory);
+    });
+
+    it("when a file is loaded after an error, then the error message is cleared", async () => {
+      // given
+      const context = setup();
+      await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
+
+      // when
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // then
+      expect(context.orchestrator.getState().errorMessage).toBeUndefined();
+    });
+  });
+
+  describe("Invalid files are rejected", () => {
+    it("when a rejected file is loaded, then the map is unchanged and the user is told the file and the reason", async () => {
+      // given
+      const context = setup();
+      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
+      const before = context.graphStore.getGraph();
+
+      // when
+      context.orchestrator.loadMap("pricing.json", fileWithMissingParent);
+
+      // then
+      expect(context.graphStore.getGraph()).toBe(before);
+      expect(context.orchestrator.getState().errorMessage).toBe("Could not load pricing.json: Node 9 does not exist.");
+    });
+  });
+
+  describe("Load waits for the utterance in progress", () => {
+    it("when a file is loaded while an utterance is being interpreted, then the map is unchanged and the user is told why", async () => {
+      // given
+      const context = setup();
+      await speakUntilInterpreting(context, "add product");
+      const before = context.graphStore.getGraph();
+
+      // when
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // then
+      expect(context.graphStore.getGraph()).toBe(before);
+      expect(context.orchestrator.getState()).toMatchObject({
+        status: "interpreting",
+        errorMessage: "A map cannot be loaded while an utterance is in progress.",
+      });
+    });
+  });
+
+  describe("Map loads are recorded", () => {
+    it("when a file is loaded, then a load entry keeps the file name and the loaded map", () => {
+      // given
+      const context = setup();
+
+      // when
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // then
+      expect(context.utteranceLog.getEntries()).toEqual([
+        { kind: "map-loaded", id: "L1", time: expect.any(String), fileName: "pricing.json", graph: loadedMap },
+      ]);
+    });
+  });
+
+  describe("Save and load errors are recorded", () => {
+    it("when a file is rejected, then an error entry keeps the message and no load entry is added", () => {
+      // given
+      const context = setup();
+
+      // when
+      context.orchestrator.loadMap("pricing.json", fileWithMissingParent);
+
+      // then
+      expect(context.utteranceLog.getEntries()).toEqual([
+        {
+          kind: "error",
+          id: "E1",
+          time: expect.any(String),
+          message: "Could not load pricing.json: Node 9 does not exist.",
+        },
+      ]);
+    });
+
+    it("when a save error is reported, then the user is told and an error entry keeps the message", () => {
+      // given
+      const context = setup();
+
+      // when
+      context.orchestrator.reportError("Could not save the map: The folder cannot be written.");
+
+      // then
+      expect(context.orchestrator.getState().errorMessage).toBe("Could not save the map: The folder cannot be written.");
+      expect(context.utteranceLog.getEntries()).toEqual([
+        {
+          kind: "error",
+          id: "E1",
+          time: expect.any(String),
+          message: "Could not save the map: The folder cannot be written.",
+        },
+      ]);
+    });
+  });
+
+  describe("Entries have utterance ids", () => {
+    it("when loads and errors come between utterances, then each kind counts its own ids", async () => {
+      // given
+      const context = setup();
+      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
+      context.orchestrator.loadMap("broken.json", "not json {");
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // when
+      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
+
+      // then
+      expect(context.utteranceLog.getEntries().map((entry) => entry.id)).toEqual(["U1", "E1", "L1", "U2"]);
+    });
+  });
+
+  describe("Log can be saved", () => {
+    it("when the log is saved, then each entry names its kind", async () => {
+      // given
+      const context = setup();
+      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
+      context.orchestrator.loadMap("broken.json", "not json {");
+      context.orchestrator.loadMap("pricing.json", validFile);
+
+      // when
+      const saved = JSON.parse(context.utteranceLog.toJson());
+
+      // then
+      expect(saved.entries.map((entry: { kind: string }) => entry.kind)).toEqual(["utterance", "error", "map-loaded"]);
     });
   });
 

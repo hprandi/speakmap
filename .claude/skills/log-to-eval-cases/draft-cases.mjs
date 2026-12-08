@@ -12,6 +12,17 @@ const cases = [];
 const left = [];
 
 for (const entry of entries) {
+  const kind = entry.kind ?? "utterance";
+  if (kind === "map-loaded") {
+    history.length = 0;
+    left.push(`${entry.id}: map loaded from ${entry.fileName}; undo targets after it are unknown`);
+    continue;
+  }
+  if (kind !== "utterance") {
+    left.push(`${entry.id}: ${kind} entry`);
+    continue;
+  }
+
   const operations = entry.interpretation?.operations ?? [];
   const recordedUndo = operations[0]?.type === "undo";
   const interpretationFlagged = entry.flaggedErrors.includes("interpretation");

@@ -2,6 +2,7 @@ import type { Interpreter } from "../domain/Interpreter";
 import type { SpeechLanguage } from "../domain/SpeechLanguage";
 import type { Transcriber } from "../domain/Transcriber";
 import type { GraphStore } from "../editor/GraphStore";
+import { MapFileCodec } from "../editor/MapFileCodec";
 import type { Cycle } from "./Cycle";
 import { ErrorMessages } from "./ErrorMessages";
 import type { OrchestratorListener, OrchestratorState } from "./OrchestratorState";
@@ -26,6 +27,7 @@ export class Orchestrator {
   private readonly releaseTailMs: number;
   private readonly listeners = new Set<OrchestratorListener>();
   private readonly errorMessages = new ErrorMessages();
+  private readonly mapFileCodec = new MapFileCodec();
   private state: OrchestratorState = { status: "idle" };
   private cycle?: Cycle;
 
@@ -107,6 +109,28 @@ export class Orchestrator {
     } catch (error) {
       if (cycle === this.cycle) this.fail(cycle, error);
     }
+  }
+
+  loadMap(fileName: string, text: string): void {
+    if (this.state.status !== "idle") {
+      this.reportError("A map cannot be loaded while an utterance is in progress.");
+      return;
+    }
+
+    const decoded = this.mapFileCodec.decode(text);
+    if (!decoded.ok) {
+      this.reportError(`Could not load ${fileName}: ${decoded.reason}`);
+      return;
+    }
+
+    this.graphStore.replace(decoded.graph, decoded.history);
+    this.utteranceLog.recordLoad(fileName, decoded.graph);
+    this.setState({ status: "idle", transcript: this.state.transcript });
+  }
+
+  reportError(message: string): void {
+    this.utteranceLog.recordError(message);
+    this.setState({ ...this.state, errorMessage: message });
   }
 
   cancel(): void {

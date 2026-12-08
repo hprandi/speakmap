@@ -22,7 +22,8 @@ The script:
 - sets `inputGraph` to the entry's map before;
 - drafts `expectedGraph` as the entry's map after, or its map before when the utterance did not apply;
 - adds `previousGraph` (the map the app's undo would restore, replayed from the earlier entries) when the recorded answer started with an undo or the entry was flagged as an interpretation error;
-- writes the outcome, the flags and the error note into `note`.
+- writes the outcome, the flags and the error note into `note`;
+- reads entries without a `kind` as utterances, leaves out map-loaded and error entries, and drops the undo history at each map load: the history loaded from the file is not in the log, so cases after a load get no `previousGraph`.
 
 ## 2. Review each case with the user
 

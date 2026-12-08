@@ -19,7 +19,8 @@ export class UtteranceLog {
 
   record(cycle: Cycle, outcome: UtteranceOutcome, graphAfter: Graph, reason?: string): void {
     const entry: UtteranceLogEntry = {
-      id: `U${this.entries.length + 1}`,
+      kind: "utterance",
+      id: this.nextId("utterance", "U"),
       time: new Date().toISOString(),
       language: cycle.language,
       transcript: cycle.transcript,
@@ -31,15 +32,37 @@ export class UtteranceLog {
       flaggedErrors: [],
       errorNote: "",
     };
-    this.setEntries([...this.entries, entry]);
+    this.add(entry);
+  }
+
+  recordLoad(fileName: string, graph: Graph): void {
+    const id = this.nextId("map-loaded", "L");
+    this.add({ kind: "map-loaded", id, time: new Date().toISOString(), fileName, graph });
+  }
+
+  recordError(message: string): void {
+    this.add({ kind: "error", id: this.nextId("error", "E"), time: new Date().toISOString(), message });
   }
 
   flagErrors(id: string, flaggedErrors: readonly ErrorKind[], errorNote: string): void {
-    this.setEntries(this.entries.map((entry) => (entry.id === id ? { ...entry, flaggedErrors, errorNote } : entry)));
+    this.setEntries(
+      this.entries.map((entry) =>
+        entry.kind === "utterance" && entry.id === id ? { ...entry, flaggedErrors, errorNote } : entry,
+      ),
+    );
   }
 
   toJson(): string {
     return JSON.stringify({ entries: this.entries }, null, 2);
+  }
+
+  private nextId(kind: UtteranceLogEntry["kind"], prefix: string): string {
+    const count = this.entries.filter((entry) => entry.kind === kind).length;
+    return `${prefix}${count + 1}`;
+  }
+
+  private add(entry: UtteranceLogEntry): void {
+    this.setEntries([...this.entries, entry]);
   }
 
   private setEntries(entries: readonly UtteranceLogEntry[]): void {

@@ -12,7 +12,8 @@ export type UtteranceOutcome =
 
 export type ErrorKind = "transcription" | "interpretation" | "other";
 
-export type UtteranceLogEntry = {
+export type UtteranceEntry = {
+  readonly kind: "utterance";
   readonly id: string;
   readonly time: string; // ISO 8601, when the cycle ended
   readonly language: SpeechLanguage;
@@ -25,3 +26,20 @@ export type UtteranceLogEntry = {
   readonly flaggedErrors: readonly ErrorKind[];
   readonly errorNote: string;
 };
+
+export type MapLoadedEntry = {
+  readonly kind: "map-loaded";
+  readonly id: string;
+  readonly time: string;
+  readonly fileName: string;
+  readonly graph: Graph;
+};
+
+export type ErrorEntry = {
+  readonly kind: "error";
+  readonly id: string;
+  readonly time: string;
+  readonly message: string;
+};
+
+export type UtteranceLogEntry = UtteranceEntry | MapLoadedEntry | ErrorEntry;
