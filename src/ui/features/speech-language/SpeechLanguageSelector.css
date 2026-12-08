@@ -1,0 +1,8 @@
+.speech-language-select {
+  height: var(--size-control);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-control);
+  color: var(--color-text-primary);
+}

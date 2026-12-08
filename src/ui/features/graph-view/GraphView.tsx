@@ -3,6 +3,7 @@ import type { RendererProps } from "../../../domain/RendererProps";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { RendererErrorBoundary } from "./RendererErrorBoundary";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
+import "./GraphView.css";
 
 type GraphViewProps = {
   readonly graphStore: GraphStore;
