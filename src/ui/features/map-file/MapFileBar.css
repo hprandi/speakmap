@@ -1,0 +1,33 @@
+.map-file-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.map-file-unsaved {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.map-file-input {
+  display: none;
+}
+
+.replace-map-dialog {
+  text-align: left;
+  font: 14px/1.4 var(--sans);
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.replace-map-dialog p {
+  margin: 0 0 12px;
+}
+
+.replace-map-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
