@@ -1,4 +1,5 @@
-import type { Graph, GraphNode } from "../domain/Graph";
+import { z } from "zod";
+import type { Graph } from "../domain/Graph";
 import type { MapFile } from "../domain/MapFile";
 import { IntegrityRules } from "./IntegrityRules";
 
@@ -9,6 +10,18 @@ export type DecodeResult =
 const FORMAT = "speakmap-map";
 const VERSION = 1;
 const SAVED_HISTORY_LENGTH = 10;
+
+const EnvelopeSchema = z.object({ format: z.literal(FORMAT), version: z.number() });
+
+const LabelSchema = z.number().int().positive();
+
+const GraphSchema = z.object({
+  nodes: z.array(z.object({ id: LabelSchema, text: z.string(), parentId: LabelSchema.optional() })),
+  focusId: LabelSchema.optional(),
+  nextId: LabelSchema,
+});
+
+const ContentSchema = z.object({ map: GraphSchema, history: z.array(GraphSchema) });
 
 export class MapFileCodec {
   private readonly integrityRules = new IntegrityRules();
@@ -32,28 +45,24 @@ export class MapFileCodec {
       return rejected("The file is not valid JSON.");
     }
 
-    if (!isRecord(content) || content.format !== FORMAT) return rejected("The file is not a Speakmap map.");
-    if (isNumber(content.version) && content.version > VERSION) {
-      return rejected("The file was saved by a newer version of Speakmap.");
-    }
-    if (content.version !== VERSION) return rejected("The file is not a Speakmap map.");
+    const envelope = EnvelopeSchema.safeParse(content);
+    if (!envelope.success) return rejected("The file is not a Speakmap map.");
+    if (envelope.data.version > VERSION) return rejected("The file was saved by a newer version of Speakmap.");
+    if (envelope.data.version !== VERSION) return rejected("The file is not a Speakmap map.");
 
-    const { map, history } = content;
-    if (!isGraph(map) || !Array.isArray(history) || !history.every(isGraph)) {
-      return rejected("The file has fields of the wrong type.");
-    }
+    const parsed = ContentSchema.safeParse(content);
+    if (!parsed.success) return rejected("The file has fields of the wrong type.");
 
-    const graph = toGraph(map);
-    const graphHistory = history.map(toGraph);
+    const { map: graph, history } = parsed.data;
     const mapProblem = this.problemOf(graph);
     if (mapProblem !== undefined) return rejected(mapProblem);
 
-    const brokenEntry = graphHistory.findIndex((entry) => this.problemOf(entry) !== undefined);
+    const brokenEntry = history.findIndex((entry) => this.problemOf(entry) !== undefined);
     if (brokenEntry !== -1) {
-      return rejected(`History entry ${brokenEntry + 1}: ${this.problemOf(graphHistory[brokenEntry])}`);
+      return rejected(`History entry ${brokenEntry + 1}: ${this.problemOf(history[brokenEntry])}`);
     }
 
-    return { ok: true, graph, history: graphHistory };
+    return { ok: true, graph, history };
   }
 
   private problemOf(graph: Graph): string | undefined {
@@ -78,47 +87,4 @@ function nextLabelNotAboveLabels(graph: Graph): string | undefined {
   if (graph.nodes.length === 0) return undefined;
   const highest = Math.max(...graph.nodes.map((node) => node.id));
   return graph.nextId > highest ? undefined : `The next label ${graph.nextId} is not above the highest label ${highest}.`;
-}
-
-function toGraph(graph: Graph): Graph {
-  const nodes = graph.nodes.map(toNode);
-  return graph.focusId === undefined
-    ? { nodes, nextId: graph.nextId }
-    : { nodes, focusId: graph.focusId, nextId: graph.nextId };
-}
-
-function toNode(node: GraphNode): GraphNode {
-  return node.parentId === undefined
-    ? { id: node.id, text: node.text }
-    : { id: node.id, text: node.text, parentId: node.parentId };
-}
-
-function isGraph(value: unknown): value is Graph {
-  return (
-    isRecord(value) &&
-    Array.isArray(value.nodes) &&
-    value.nodes.every(isNode) &&
-    isLabel(value.nextId) &&
-    isOptionalLabel(value.focusId)
-  );
-}
-
-function isNode(value: unknown): value is GraphNode {
-  return isRecord(value) && isLabel(value.id) && typeof value.text === "string" && isOptionalLabel(value.parentId);
-}
-
-function isLabel(value: unknown): value is number {
-  return Number.isInteger(value) && (value as number) > 0;
-}
-
-function isOptionalLabel(value: unknown): boolean {
-  return value === undefined || isLabel(value);
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
