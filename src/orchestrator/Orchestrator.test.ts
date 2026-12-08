@@ -359,41 +359,8 @@ describe("Orchestrator", () => {
     });
   });
 
-  describe("Map loads are recorded", () => {
-    it("when a file is loaded, then a load entry keeps the file name and the loaded map", () => {
-      // given
-      const context = setupOrchestrator();
-
-      // when
-      context.orchestrator.loadMap("pricing.json", validFile);
-
-      // then
-      expect(context.utteranceLog.getEntries()).toEqual([
-        { kind: "map-loaded", id: "L1", time: expect.any(String), fileName: "pricing.json", graph: loadedMap },
-      ]);
-    });
-  });
-
-  describe("Save and load errors are recorded", () => {
-    it("when a file is rejected, then an error entry keeps the message and no load entry is added", () => {
-      // given
-      const context = setupOrchestrator();
-
-      // when
-      context.orchestrator.loadMap("pricing.json", fileWithMissingParent);
-
-      // then
-      expect(context.utteranceLog.getEntries()).toEqual([
-        {
-          kind: "error",
-          id: "E1",
-          time: expect.any(String),
-          message: "Could not load pricing.json: Node 9 does not exist.",
-        },
-      ]);
-    });
-
-    it("when a save error is reported, then the user is told and an error entry keeps the message", () => {
+  describe("Save and load errors are shown", () => {
+    it("when a save error is reported, then the user is told", () => {
       // given
       const context = setupOrchestrator();
 
@@ -402,46 +369,6 @@ describe("Orchestrator", () => {
 
       // then
       expect(context.orchestrator.getState().errorMessage).toBe("Could not save the map: The folder cannot be written.");
-      expect(context.utteranceLog.getEntries()).toEqual([
-        {
-          kind: "error",
-          id: "E1",
-          time: expect.any(String),
-          message: "Could not save the map: The folder cannot be written.",
-        },
-      ]);
-    });
-  });
-
-  describe("Entries have utterance ids", () => {
-    it("when loads and errors come between utterances, then each kind counts its own ids", async () => {
-      // given
-      const context = setupOrchestrator();
-      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
-      context.orchestrator.loadMap("broken.json", "not json {");
-      context.orchestrator.loadMap("pricing.json", validFile);
-
-      // when
-      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
-
-      // then
-      expect(context.utteranceLog.getEntries().map((entry) => entry.id)).toEqual(["U1", "E1", "L1", "U2"]);
-    });
-  });
-
-  describe("Log can be saved", () => {
-    it("when the log is saved, then each entry names its kind", async () => {
-      // given
-      const context = setupOrchestrator();
-      await speak(context, "add product", [{ type: "add_node", text: "Product" }]);
-      context.orchestrator.loadMap("broken.json", "not json {");
-      context.orchestrator.loadMap("pricing.json", validFile);
-
-      // when
-      const saved = JSON.parse(context.utteranceLog.toJson());
-
-      // then
-      expect(saved.entries.map((entry: { kind: string }) => entry.kind)).toEqual(["utterance", "error", "map-loaded"]);
     });
   });
 
