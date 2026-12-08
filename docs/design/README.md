@@ -40,8 +40,6 @@ Each token has a `$description` with its use. The color roles:
 | `color.intelligence.*` | The app thinking and what it changed: interpreting and added states, new nodes |
 | `color.error.*` | Errors in the status pill |
 
-The app reads these values as CSS variables from [`src/ui/theme/Tokens.css`](../../src/ui/theme/Tokens.css), derived by hand from the token files: a token `color.surface.panel` becomes `--color-surface-panel`. Change the token files and that CSS file together.
-
 ## Typography
 
 [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) for every interface text and the wordmark; [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) only for key hints and the masked API key. Sizes stay between 12 and 15 px: the interface is small next to the map.
