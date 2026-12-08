@@ -16,3 +16,8 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--font-line-height-tight);
 }
+
+.map-card > p {
+  color: var(--color-text-secondary);
+  line-height: var(--font-line-height-normal);
+}

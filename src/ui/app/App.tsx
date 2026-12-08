@@ -7,13 +7,14 @@ import type { GraphStore } from "../../editor/GraphStore";
 import { Orchestrator } from "../../orchestrator/Orchestrator";
 import { UtteranceLog } from "../../orchestrator/utterance-log/UtteranceLog";
 import { FloatingPanel } from "../components/FloatingPanel";
-import { ApiKeySettings } from "../features/api-key/ApiKeySettings";
+import { ApiKeyButton } from "../features/api-key/ApiKeyButton";
+import { ApiKeyCard } from "../features/api-key/ApiKeyCard";
 import { ApiKeyStorage } from "../features/api-key/ApiKeyStorage";
 import { Brand } from "../features/brand/Brand";
 import { StatusPill } from "../features/cycle/StatusPill";
 import { GraphView } from "../features/graph-view/GraphView";
 import { MapFileBar } from "../features/map-file/MapFileBar";
-import { PushToTalkHint } from "../features/push-to-talk/PushToTalkHint";
+import { UnsupportedBrowserCard } from "../features/push-to-talk/UnsupportedBrowserCard";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
 import { SpeechLanguageSelector } from "../features/speech-language/SpeechLanguageSelector";
 import { SpeechLanguageStorage } from "../features/speech-language/SpeechLanguageStorage";
@@ -35,6 +36,7 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
   const [language, setLanguage] = useState(() => speechLanguageStorage.get());
   const supported = transcriber.isSupported();
   const hasApiKey = apiKey !== null;
+  const card = !supported ? <UnsupportedBrowserCard /> : !hasApiKey ? <ApiKeyCard onSave={saveApiKey} /> : null;
 
   const { orchestrator, utteranceLog } = useMemo(() => {
     const utteranceLog = new UtteranceLog();
@@ -66,8 +68,9 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
   return (
     <main className="app">
       <div className="app-map">
-        <GraphView graphStore={graphStore} Renderer={Renderer} />
+        <GraphView graphStore={graphStore} Renderer={Renderer} showEmptyHint={card === null} />
       </div>
+      {card !== null && <div className="app-card">{card}</div>}
       <header className="app-header">
         <FloatingPanel>
           <Brand />
@@ -75,14 +78,11 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
         </FloatingPanel>
         <FloatingPanel>
           <SpeechLanguageSelector language={language} onChange={changeLanguage} />
-          <ApiKeySettings apiKey={apiKey} onSave={saveApiKey} onClear={clearApiKey} />
+          {apiKey !== null && <ApiKeyButton apiKey={apiKey} onClear={clearApiKey} />}
           <UtteranceLogPanel utteranceLog={utteranceLog} />
         </FloatingPanel>
       </header>
-      <footer className="app-footer">
-        <PushToTalkHint supported={supported} hasApiKey={hasApiKey} />
-        <StatusPill orchestrator={orchestrator} />
-      </footer>
+      <footer className="app-footer">{card === null && <StatusPill orchestrator={orchestrator} />}</footer>
     </main>
   );
 }
