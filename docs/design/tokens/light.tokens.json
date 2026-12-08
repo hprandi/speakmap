@@ -34,9 +34,6 @@
       "default": { "$value": "#D33A3A", "$description": "Error border and icon in the status pill." },
       "halo": { "$value": "#D33A3A24" }
     },
-    "warning": {
-      "default": { "$value": "#E09A1A", "$description": "Unsaved changes dot." }
-    },
     "map": {
       "edge": { "$value": "#C9CCDA", "$description": "Connector between a node and its parent." },
       "root": {

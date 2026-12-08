@@ -39,7 +39,8 @@ Each token has a `$description` with its use. The color roles:
 | `color.voice.*` | The user speaking: listening state, wave bars, focused node |
 | `color.intelligence.*` | The app thinking and what it changed: interpreting and added states, new nodes |
 | `color.error.*` | Errors in the status pill |
-| `color.warning.default` | Unsaved changes |
+
+The app reads these values as CSS variables from [`src/ui/theme/Tokens.css`](../../src/ui/theme/Tokens.css), derived by hand from the token files: a token `color.surface.panel` becomes `--color-surface-panel`. Change the token files and that CSS file together.
 
 ## Typography
 
@@ -48,7 +49,7 @@ Each token has a `$description` with its use. The color roles:
 ## Layout
 
 - **Map**: fills the whole window, on a dot grid.
-- **Header**: two floating panels at the top. Left: logo, app name, Load and Save (with a dot for unsaved changes). Right: speech language, API key, theme switch (once it exists), utterance log toggle.
+- **Header**: two floating panels at the top. Left: logo, app name, Load and Save. The Save button shows the save state in its label: **Save**, emphasized, while there are unsaved changes, and **✓ Saved**, quiet, when there are none. Right: speech language, API key, theme switch (once it exists), utterance log toggle.
 - **Status pill**: floats at the bottom center.
 - **Utterance log**: hidden by default. A header button opens it as a side panel over the map. It is a diagnostic tool, not part of the main experience.
 
