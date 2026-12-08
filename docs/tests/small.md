@@ -33,3 +33,4 @@ Assert interactions only when the interaction itself is part of the expected beh
 ## Write tests before implementation
 
 Define the expected behavior in tests before the actual implementation.
+A test written before its implementation must fail for the right reason: on an assertion against code that compiles, not because the code under test is missing or does not compile.
