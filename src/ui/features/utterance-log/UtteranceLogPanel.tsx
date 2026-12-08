@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { UtteranceLog } from "../../../orchestrator/utterance-log/UtteranceLog";
-import { downloadJsonFile } from "./DownloadJsonFile";
+import { downloadJsonFile } from "../../browser-apis/DownloadJsonFile";
 import { useUtteranceLog } from "./UseUtteranceLog";
 import { UtteranceLogEntryList } from "./UtteranceLogEntryList";
 import "./UtteranceLogPanel.css";

@@ -1,7 +1,7 @@
 # UI
 
 - UI code lives in `src/ui`: `app/` composes the screen, `features/` holds one folder per screen feature (`features/api-key/`).
-- Shared UI code goes to `src/ui/components/` or `src/ui/hooks/`, created only when something is shared.
+- Shared UI code goes to `src/ui/components/`, `src/ui/hooks/` or `src/ui/browser-apis/` (adapters for browser APIs, such as saving a file), created only when something is shared.
 - A feature never imports another feature; `app/` composes them.
 - Imports flow one way: shared → features → app.
 - A feature folder keeps together its components, hooks, plain logic, styles and tests.

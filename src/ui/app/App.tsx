@@ -10,6 +10,7 @@ import { ApiKeySettings } from "../features/api-key/ApiKeySettings";
 import { ApiKeyStorage } from "../features/api-key/ApiKeyStorage";
 import { CycleStatusBar } from "../features/cycle/CycleStatusBar";
 import { GraphView } from "../features/graph-view/GraphView";
+import { MapFileBar } from "../features/map-file/MapFileBar";
 import { PushToTalkHint } from "../features/push-to-talk/PushToTalkHint";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
 import { SpeechLanguageSelector } from "../features/speech-language/SpeechLanguageSelector";
@@ -65,6 +66,7 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
       <ApiKeySettings apiKey={apiKey} onSave={saveApiKey} onClear={clearApiKey} />
       <SpeechLanguageSelector language={language} onChange={changeLanguage} />
       <PushToTalkHint supported={supported} hasApiKey={hasApiKey} />
+      <MapFileBar graphStore={graphStore} orchestrator={orchestrator} />
       <GraphView graphStore={graphStore} Renderer={Renderer} />
       <CycleStatusBar orchestrator={orchestrator} />
       <UtteranceLogPanel utteranceLog={utteranceLog} />

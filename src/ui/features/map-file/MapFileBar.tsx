@@ -1,0 +1,81 @@
+import { useRef, useState, type ChangeEvent } from "react";
+import type { GraphStore } from "../../../editor/GraphStore";
+import { MapFileCodec } from "../../../editor/MapFileCodec";
+import type { Orchestrator } from "../../../orchestrator/Orchestrator";
+import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
+import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
+import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
+import { defaultMapFileName } from "./MapFileName";
+import "./MapFileBar.css";
+import { ReplaceMapDialog } from "./ReplaceMapDialog";
+import { useLeavePageWarning } from "./UseLeavePageWarning";
+
+const codec = new MapFileCodec();
+
+type MapFileBarProps = {
+  readonly graphStore: GraphStore;
+  readonly orchestrator: Orchestrator;
+};
+
+export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
+  const { graph, hasUnsavedChanges } = useGraphStoreState(graphStore);
+  const { status } = useOrchestratorState(orchestrator);
+  const [confirmingReplace, setConfirmingReplace] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  useLeavePageWarning(hasUnsavedChanges);
+
+  async function save() {
+    const savedGraph = graphStore.getGraph();
+    const savedAt = new Date();
+    const json = codec.encode(savedGraph, graphStore.getHistory(), savedAt);
+    try {
+      const outcome = await saveJsonFile(defaultMapFileName(savedAt), json);
+      if (outcome === "saved") graphStore.markSaved(savedGraph);
+    } catch (error) {
+      orchestrator.reportError(`Could not save the map: ${messageOf(error)}`);
+    }
+  }
+
+  function load() {
+    if (hasUnsavedChanges) setConfirmingReplace(true);
+    else openFilePicker();
+  }
+
+  function openFilePicker() {
+    fileInputRef.current?.click();
+  }
+
+  async function loadChosenFile(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (file === undefined) return;
+    orchestrator.loadMap(file.name, await file.text());
+  }
+
+  return (
+    <section className="map-file-bar" aria-label="Map file">
+      <button type="button" disabled={graph.nodes.length === 0} onClick={() => void save()}>
+        Save map
+      </button>
+      <button type="button" disabled={status !== "idle"} onClick={load}>
+        Load map
+      </button>
+      {hasUnsavedChanges && <span className="map-file-unsaved">Unsaved changes</span>}
+      <input
+        ref={fileInputRef}
+        className="map-file-input"
+        type="file"
+        accept=".json,application/json"
+        onChange={(event) => void loadChosenFile(event)}
+      />
+      {confirmingReplace && (
+        <ReplaceMapDialog onConfirm={openFilePicker} onClose={() => setConfirmingReplace(false)} />
+      )}
+    </section>
+  );
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}

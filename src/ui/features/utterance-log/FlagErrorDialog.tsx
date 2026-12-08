@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ErrorKind, UtteranceLogEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
+import type { ErrorKind, UtteranceEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
 
 const ERROR_KIND_OPTIONS: readonly { readonly kind: ErrorKind; readonly label: string }[] = [
   { kind: "transcription", label: "Transcription" },
@@ -8,7 +8,7 @@ const ERROR_KIND_OPTIONS: readonly { readonly kind: ErrorKind; readonly label: s
 ];
 
 type FlagErrorDialogProps = {
-  readonly entry: UtteranceLogEntry;
+  readonly entry: UtteranceEntry;
   readonly onConfirm: (flaggedErrors: readonly ErrorKind[], errorNote: string) => void;
   readonly onClose: () => void;
 };

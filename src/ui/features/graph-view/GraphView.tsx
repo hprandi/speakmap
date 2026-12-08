@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { RendererProps } from "../../../domain/RendererProps";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { RendererErrorBoundary } from "./RendererErrorBoundary";
-import { useGraph } from "./UseGraph";
+import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 
 type GraphViewProps = {
   readonly graphStore: GraphStore;
@@ -11,7 +11,7 @@ type GraphViewProps = {
 
 /** The renderer slot: the hint and the error message stay here when the renderer is replaced (design D7). */
 export function GraphView({ graphStore, Renderer }: GraphViewProps) {
-  const graph = useGraph(graphStore);
+  const { graph } = useGraphStoreState(graphStore);
 
   return (
     <section className="graph-view" aria-label="Mind map">
