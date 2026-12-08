@@ -2,7 +2,9 @@ import { useRef, useState, type ChangeEvent } from "react";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { MapFileCodec } from "../../../editor/MapFileCodec";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
+import checkIcon from "../../assets/icons/check.svg";
 import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
+import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
 import { defaultMapFileName } from "./MapFileName";
@@ -68,7 +70,7 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
         disabled={saveButton.disabled}
         onClick={() => void save()}
       >
-        {saveButton.label === "Saved" && <CheckIcon />}
+        {saveButton.label === "Saved" && <Icon src={checkIcon} size={14} />}
         {saveButton.label}
       </button>
       <input
@@ -82,14 +84,6 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
         <ReplaceMapDialog onConfirm={openFilePicker} onClose={() => setConfirmingReplace(false)} />
       )}
     </section>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
   );
 }
 

@@ -169,7 +169,7 @@
 }
 
 .status-pill-error-icon {
-  stroke: var(--color-error-default);
+  color: var(--color-error-default);
 }
 
 @keyframes status-pill-in {

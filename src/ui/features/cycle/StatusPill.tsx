@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
-import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
-import { statusPillContent, type StatusPillTone } from "./StatusPillContent";
+import errorIcon from "../../assets/icons/error.svg";
+import { Icon } from "../../components/Icon";
+import type { StatusPillTone } from "./StatusPillState";
+import { useStatusPillState } from "./UseStatusPillState";
 import "./StatusPill.css";
 
 type StatusPillProps = {
@@ -9,7 +11,7 @@ type StatusPillProps = {
 };
 
 export function StatusPill({ orchestrator }: StatusPillProps) {
-  const { tone, label, detail, keyHint } = statusPillContent(useOrchestratorState(orchestrator));
+  const { tone, label, detail, keyHint } = useStatusPillState(orchestrator);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number>();
 
@@ -53,7 +55,7 @@ function ToneIndicator({ tone }: { readonly tone: StatusPillTone }) {
     case "mapping":
       return <PulsingDots />;
     case "error":
-      return <ErrorIcon />;
+      return <Icon src={errorIcon} size={20} className="status-pill-error-icon" />;
   }
 }
 
@@ -76,14 +78,5 @@ function PulsingDots() {
       <span />
       <span />
     </span>
-  );
-}
-
-function ErrorIcon() {
-  return (
-    <svg className="status-pill-error-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5.5 M12 16.5v.5" />
-    </svg>
   );
 }

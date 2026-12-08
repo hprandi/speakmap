@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { statusPillContent } from "./StatusPillContent";
+import { toStatusPillState } from "./StatusPillState";
 
-describe("statusPillContent", () => {
+describe("toStatusPillState", () => {
   describe("Status is always visible", () => {
     it("when the app is idle, then it shows Ready with the hint to hold Space", () => {
       // given
       const state = { status: "idle" } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({ tone: "idle", label: "Ready", detail: "Hold", keyHint: "Space" });
+      expect(pillState).toEqual({ tone: "idle", label: "Ready", detail: "Hold", keyHint: "Space" });
     });
 
     it("when the speech is being transcribed, then it shows Transcribing with the Esc hint", () => {
@@ -19,10 +19,10 @@ describe("statusPillContent", () => {
       const state = { status: "transcribing" } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({ tone: "transcribing", label: "Transcribing", detail: "", keyHint: "Esc" });
+      expect(pillState).toEqual({ tone: "transcribing", label: "Transcribing", detail: "", keyHint: "Esc" });
     });
   });
 
@@ -32,10 +32,10 @@ describe("statusPillContent", () => {
       const state = { status: "interpreting", transcript: "add fado dinner under food" } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({
+      expect(pillState).toEqual({
         tone: "mapping",
         label: "Mapping",
         detail: "add fado dinner under food",
@@ -48,10 +48,10 @@ describe("statusPillContent", () => {
       const state = { status: "idle", transcript: "add fado dinner under food" } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({
+      expect(pillState).toEqual({
         tone: "idle",
         label: "Ready",
         detail: "add fado dinner under food",
@@ -64,10 +64,10 @@ describe("statusPillContent", () => {
       const state = { status: "listening" } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({ tone: "listening", label: "Listening", detail: "", keyHint: "Esc" });
+      expect(pillState).toEqual({ tone: "listening", label: "Listening", detail: "", keyHint: "Esc" });
     });
   });
 
@@ -81,10 +81,10 @@ describe("statusPillContent", () => {
       } as const;
 
       // when
-      const content = statusPillContent(state);
+      const pillState = toStatusPillState(state);
 
       // then
-      expect(content).toEqual({
+      expect(pillState).toEqual({
         tone: "error",
         label: "",
         detail: "Nothing to change: there is no node called “Desserts”.",

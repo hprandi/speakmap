@@ -4,14 +4,14 @@ export type StatusPillTone = "idle" | "listening" | "transcribing" | "mapping" |
 
 export type StatusPillKeyHint = "Space" | "Esc";
 
-export type StatusPillContent = {
+export type StatusPillState = {
   readonly tone: StatusPillTone;
   readonly label: string;
   readonly detail: string;
   readonly keyHint: StatusPillKeyHint | null;
 };
 
-export function statusPillContent(state: OrchestratorState): StatusPillContent {
+export function toStatusPillState(state: OrchestratorState): StatusPillState {
   switch (state.status) {
     case "idle":
       if (state.errorMessage !== undefined) {
