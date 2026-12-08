@@ -10,7 +10,7 @@ import { FloatingPanel } from "../components/FloatingPanel";
 import { ApiKeySettings } from "../features/api-key/ApiKeySettings";
 import { ApiKeyStorage } from "../features/api-key/ApiKeyStorage";
 import { Brand } from "../features/brand/Brand";
-import { CycleStatusBar } from "../features/cycle/CycleStatusBar";
+import { StatusPill } from "../features/cycle/StatusPill";
 import { GraphView } from "../features/graph-view/GraphView";
 import { MapFileBar } from "../features/map-file/MapFileBar";
 import { PushToTalkHint } from "../features/push-to-talk/PushToTalkHint";
@@ -81,7 +81,7 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
       </header>
       <footer className="app-footer">
         <PushToTalkHint supported={supported} hasApiKey={hasApiKey} />
-        <CycleStatusBar orchestrator={orchestrator} />
+        <StatusPill orchestrator={orchestrator} />
       </footer>
     </main>
   );
