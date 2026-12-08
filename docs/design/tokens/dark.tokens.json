@@ -1,0 +1,72 @@
+{
+  "$description": "Speakmap dark theme: colors and shadows. Same names as light.tokens.json; only the values change.",
+  "color": {
+    "$type": "color",
+    "background": {
+      "canvas": { "$value": "#0E1014", "$description": "Window background behind the map." },
+      "grid": { "$value": "#1C2029", "$description": "Dot grid on the map background." }
+    },
+    "surface": {
+      "panel": { "$value": "#171A21E0", "$description": "Floating header panels, slightly translucent." },
+      "raised": { "$value": "#171A21", "$description": "Status pill." },
+      "control": { "$value": "#252A34", "$description": "Buttons, selects and key hints inside panels." }
+    },
+    "border": {
+      "subtle": { "$value": "#262B35", "$description": "Floating header panels." },
+      "default": { "$value": "#2A303B", "$description": "Status pill at rest and branch nodes." }
+    },
+    "text": {
+      "primary": { "$value": "#ECEEF2" },
+      "secondary": { "$value": "#A6ADB9", "$description": "Hints, secondary details, inactive controls." }
+    },
+    "voice": {
+      "default": { "$value": "#5EF0C8", "$description": "The user speaking: listening state, wave bars, focused node." },
+      "halo": { "$value": "#5EF0C824", "$description": "Glow around the listening pill and the focused node." },
+      "on": { "$value": "#0E1014", "$description": "Content placed on a voice-colored fill." }
+    },
+    "intelligence": {
+      "default": { "$value": "#9B8CFF", "$description": "The app thinking and what it just changed: interpreting state, added state, new nodes." },
+      "soft": { "$value": "#9B8CFF1F", "$description": "Background of a node that was just added." },
+      "border": { "$value": "#9B8CFF8C", "$description": "Border of a node that was just added." },
+      "on-soft": { "$value": "#ECEEF2", "$description": "Text on the soft intelligence background." }
+    },
+    "error": {
+      "default": { "$value": "#FF7A7A", "$description": "Error border and icon in the status pill." },
+      "halo": { "$value": "#FF7A7A1F" }
+    },
+    "warning": {
+      "default": { "$value": "#F2B857", "$description": "Unsaved changes dot." }
+    },
+    "map": {
+      "edge": { "$value": "#2F3542", "$description": "Connector between a node and its parent." },
+      "root": {
+        "background": { "$value": "#ECEEF2" },
+        "text": { "$value": "#0E1014" }
+      },
+      "branch": {
+        "background": { "$value": "#1A1E26" },
+        "border": { "$value": "#2A303B" }
+      },
+      "leaf": {
+        "background": { "$value": "#151920" },
+        "text": { "$value": "#C5CAD3" }
+      }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "floating": {
+      "$value": { "color": "#00000073", "offsetX": "0px", "offsetY": "12px", "blur": "40px", "spread": "0px" },
+      "$description": "Status pill. In the dark theme, panels and nodes rely on borders instead of shadows."
+    },
+    "panel": {
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" }
+    },
+    "node": {
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" }
+    },
+    "root": {
+      "$value": { "color": "#00000000", "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "0px" }
+    }
+  }
+}

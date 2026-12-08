@@ -1,0 +1,84 @@
+{
+  "$description": "Speakmap design tokens shared by every theme. Theme-specific colors and shadows live in light.tokens.json and dark.tokens.json.",
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+        "$description": "Every interface text, the wordmark included."
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "monospace"],
+        "$description": "Key hints (Space, Esc) and the masked API key."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600, "$description": "Map nodes and the wordmark." },
+      "bold": { "$value": 700, "$description": "Status labels, root node and app name in the header." }
+    },
+    "size": {
+      "$type": "dimension",
+      "xs": { "$value": "12px", "$description": "Key hints." },
+      "sm": { "$value": "13px", "$description": "Error messages in the status pill." },
+      "md": { "$value": "14px", "$description": "Default interface text." },
+      "lg": { "$value": "15px", "$description": "Root node and app name in the header." }
+    },
+    "line-height": {
+      "$type": "number",
+      "tight": { "$value": 1.3, "$description": "Two-line messages in the status pill." },
+      "normal": { "$value": 1.45 }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px", "$description": "Gap between the floating panels and the window edge." },
+    "6": { "$value": "24px", "$description": "Gap between the status pill and the bottom edge." }
+  },
+  "radius": {
+    "$type": "dimension",
+    "key": { "$value": "6px", "$description": "Key hints." },
+    "control": { "$value": "10px", "$description": "Buttons and selects inside floating panels." },
+    "leaf": { "$value": "12px", "$description": "Leaf nodes." },
+    "node": { "$value": "14px", "$description": "Branch nodes." },
+    "panel": { "$value": "16px", "$description": "Floating header panels." },
+    "pill": { "$value": "9999px", "$description": "Status pill, root node and round buttons." }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": { "$value": "32px", "$description": "Height of buttons and selects in the header." },
+    "status-pill": {
+      "height": { "$value": "56px", "$description": "Minimum height; a two-line error grows it." },
+      "min-width": { "$value": "320px", "$description": "Standard width. Every normal state fits in it, so the pill does not move during a cycle." },
+      "max-width": { "$value": "560px", "$description": "Widest the pill gets; longer text wraps to two lines." }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "content": { "$value": "250ms", "$description": "Status pill content swapping between states." },
+      "resize": { "$value": "280ms", "$description": "Status pill changing width." },
+      "highlight": { "$value": "300ms", "$description": "Border and halo color changes." },
+      "node-enter": { "$value": "600ms", "$description": "A new node growing out of its parent." }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0.8, 0.2, 1], "$description": "Fast start, soft landing. Used for every transition." }
+    }
+  },
+  "brand": {
+    "gradient": {
+      "$type": "gradient",
+      "$description": "Logo gradient: violet to mint. Used only by the logo, never by interface elements.",
+      "$value": [
+        { "color": "#8B5CFF", "position": 0 },
+        { "color": "#22D3A6", "position": 1 }
+      ]
+    }
+  }
+}
