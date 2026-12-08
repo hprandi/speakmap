@@ -2,7 +2,7 @@ import { InterpretationError } from "../domain/Interpreter";
 import { TranscriptionError, type TranscriptionErrorReason } from "../domain/Transcriber";
 
 const TRANSCRIPTION_MESSAGES: Record<TranscriptionErrorReason, string> = {
-  unsupported: "This browser cannot transcribe speech. Use Chrome, Edge or Safari.",
+  unsupported: "This browser cannot transcribe speech. Use Chrome.",
   "microphone-denied": "Microphone access is required. Allow it in your browser and try again.",
   "microphone-unavailable": "No microphone was found. Connect one and try again.",
   network: "Speech recognition needs a network connection. Check it and try again.",
