@@ -3,8 +3,6 @@
   height: 100%;
   box-sizing: border-box;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 88px var(--space-4) 104px;
   overflow: auto;
   background-color: var(--color-background-canvas);
@@ -13,8 +11,9 @@
 }
 
 .graph-view > * {
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  margin: auto;
+  text-align: center;
 }
 
 .graph-view-hint {
