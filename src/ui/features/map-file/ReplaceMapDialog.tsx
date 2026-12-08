@@ -18,10 +18,10 @@ export function ReplaceMapDialog({ onConfirm, onClose }: ReplaceMapDialogProps) 
       <form method="dialog" onSubmit={onConfirm}>
         <p>You have unsaved changes. Loading another map will discard them.</p>
         <div className="replace-map-actions">
-          <button type="button" onClick={() => dialogRef.current?.close()}>
+          <button type="button" className="replace-map-cancel" onClick={() => dialogRef.current?.close()}>
             Cancel
           </button>
-          <button type="submit">Load anyway</button>
+          <button type="submit" className="replace-map-confirm">Load anyway</button>
         </div>
       </form>
     </dialog>
