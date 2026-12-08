@@ -1,6 +1,6 @@
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 import type { CycleStatus } from "../../../orchestrator/OrchestratorState";
-import { useOrchestratorState } from "./UseOrchestratorState";
+import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
 
 const STATUS_TEXT: Record<CycleStatus, string> = {
   idle: "Ready",
