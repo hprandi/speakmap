@@ -7,6 +7,7 @@ import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
 import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
+import { messages } from "../../messages/Messages";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
 import { ReplaceMapDialog } from "./ReplaceMapDialog";
@@ -36,7 +37,7 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
       const outcome = await saveJsonFile(defaultMapFileName(savedAt), json);
       if (outcome === "saved") graphStore.markSaved(savedGraph);
     } catch (error) {
-      orchestrator.reportError(`Could not save the map: ${messageOf(error)}`);
+      orchestrator.reportFailure({ code: "save-failed", detail: messageOf(error) });
     }
   }
 
@@ -66,12 +67,12 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
         type="button"
         className="map-file-button"
         data-emphasized={saveButton.emphasized}
-        aria-label={saveButton.accessibleName}
+        aria-label={messages.saveButtonName[saveButton.status]}
         disabled={saveButton.disabled}
         onClick={() => void save()}
       >
-        {saveButton.label === "Saved" && <Icon src={checkIcon} size={14} />}
-        {saveButton.label}
+        {saveButton.status === "saved" && <Icon src={checkIcon} size={14} />}
+        {messages.saveButtonLabel[saveButton.status]}
       </button>
       <input
         ref={fileInputRef}

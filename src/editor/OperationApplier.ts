@@ -8,13 +8,15 @@ import type {
   SetTextOperation,
   UndoOperation,
 } from "../domain/Operation";
+import type { InvalidMapFailure } from "../domain/InvalidMapFailure";
+import type { ApplyFailure } from "../domain/ApplyFailure";
 import { IntegrityRules } from "./IntegrityRules";
 
 export type EditOperation = Exclude<Operation, UndoOperation>;
 
 export type ApplyResult =
   | { readonly ok: true; readonly graph: Graph }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly failure: ApplyFailure };
 
 type Draft = {
   nodes: GraphNode[];
@@ -28,7 +30,7 @@ export class OperationApplier {
 
   apply(graph: Graph, operations: readonly EditOperation[]): ApplyResult {
     if (operations.length === 0) {
-      return this.reject("There are no operations to apply.");
+      return this.reject({ code: "no-operations" });
     }
 
     const draft: Draft = { nodes: [...graph.nodes], nextId: graph.nextId, createdIds: [] };
@@ -43,7 +45,7 @@ export class OperationApplier {
     return { ok: true, graph: result };
   }
 
-  private applyOperation(draft: Draft, operation: EditOperation): string | undefined {
+  private applyOperation(draft: Draft, operation: EditOperation): InvalidMapFailure | undefined {
     switch (operation.type) {
       case "add_node":
         return this.addNode(draft, operation);
@@ -58,7 +60,7 @@ export class OperationApplier {
     }
   }
 
-  private addNode(draft: Draft, operation: AddNodeOperation): string | undefined {
+  private addNode(draft: Draft, operation: AddNodeOperation): InvalidMapFailure | undefined {
     if (operation.parentId === draft.nextId) return missingNode(operation.parentId);
     draft.nodes.push({ id: draft.nextId, text: operation.text.trim(), parentId: operation.parentId });
     draft.createdIds.push(draft.nextId);
@@ -66,21 +68,21 @@ export class OperationApplier {
     return undefined;
   }
 
-  private deleteNode(draft: Draft, operation: DeleteNodeOperation): string | undefined {
+  private deleteNode(draft: Draft, operation: DeleteNodeOperation): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, operation.id)) return missingNode(operation.id);
     this.deleteSubtree(draft, operation.id);
     return undefined;
   }
 
-  private setParent(draft: Draft, operation: SetParentOperation): string | undefined {
+  private setParent(draft: Draft, operation: SetParentOperation): InvalidMapFailure | undefined {
     return this.replaceNode(draft, operation.id, (node) => ({ ...node, parentId: operation.parentId }));
   }
 
-  private setText(draft: Draft, operation: SetTextOperation): string | undefined {
+  private setText(draft: Draft, operation: SetTextOperation): InvalidMapFailure | undefined {
     return this.replaceNode(draft, operation.id, (node) => ({ ...node, text: operation.text.trim() }));
   }
 
-  private setFocus(draft: Draft, operation: SetFocusOperation): string | undefined {
+  private setFocus(draft: Draft, operation: SetFocusOperation): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, operation.id)) return missingNode(operation.id);
     draft.focusTargetId = operation.id;
     return undefined;
@@ -101,7 +103,7 @@ export class OperationApplier {
     draft.nodes = draft.nodes.filter((node) => !deletedIds.has(node.id));
   }
 
-  private replaceNode(draft: Draft, id: number, change: (node: GraphNode) => GraphNode): string | undefined {
+  private replaceNode(draft: Draft, id: number, change: (node: GraphNode) => GraphNode): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, id)) return missingNode(id);
     draft.nodes = draft.nodes.map((node) => (node.id === id ? change(node) : node));
     return undefined;
@@ -128,13 +130,13 @@ export class OperationApplier {
     return { nodes: draft.nodes, nextId: draft.nextId, focusId };
   }
 
-  private reject(reason: string): ApplyResult {
-    return { ok: false, reason };
+  private reject(failure: ApplyFailure): ApplyResult {
+    return { ok: false, failure };
   }
 }
 
-function missingNode(id: number): string {
-  return `Node ${id} does not exist.`;
+function missingNode(id: number): InvalidMapFailure {
+  return { code: "missing-node", nodeId: id };
 }
 
 function hasNode(nodes: readonly GraphNode[], id: number): boolean {

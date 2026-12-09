@@ -48,10 +48,10 @@ export class ClaudeInterpreter implements Interpreter {
     }
 
     if (response.stop_reason === "refusal") {
-      throw new InterpretationError("refused", "Claude declined to interpret this. Try saying it differently.");
+      throw new InterpretationError("refused");
     }
     if (response.stop_reason === "max_tokens") {
-      throw new InterpretationError("malformed-response", "Claude's answer was cut off. Please try again.");
+      throw new InterpretationError("truncated-response");
     }
     return this.toResult(response.parsed_output);
   }
@@ -62,13 +62,13 @@ export class ClaudeInterpreter implements Interpreter {
 
   private toResult(output: Output | null): InterpretationResult {
     if (output === null) {
-      throw new InterpretationError("malformed-response", "Claude's answer could not be understood. Please try again.");
+      throw new InterpretationError("malformed-response");
     }
     if ("error" in output.result) {
       return { error: { message: output.result.error.message } };
     }
     if (output.result.operations.length === 0) {
-      throw new InterpretationError("malformed-response", "Claude's answer had no operations. Please try again.");
+      throw new InterpretationError("empty-response");
     }
     return { operations: output.result.operations.map((operation) => this.toOperation(operation)) };
   }
@@ -93,23 +93,23 @@ export class ClaudeInterpreter implements Interpreter {
   /** Most specific first: abort and connection errors are subclasses of APIError in the SDK. */
   private toFailure(error: unknown): InterpretationError {
     if (error instanceof Anthropic.APIUserAbortError) {
-      return new InterpretationError("aborted", "The interpretation was cancelled.");
+      return new InterpretationError("aborted");
     }
     if (error instanceof Anthropic.AuthenticationError) {
-      return new InterpretationError("invalid-key", "The Anthropic API key is invalid. Check it and try again.");
+      return new InterpretationError("invalid-key");
     }
     if (error instanceof Anthropic.RateLimitError) {
-      return new InterpretationError("rate-limited", "Too many requests to the Anthropic API. Wait a moment and try again.");
+      return new InterpretationError("rate-limited");
     }
     if (error instanceof Anthropic.APIConnectionError) {
-      return new InterpretationError("network", "Could not reach the Anthropic API. Check your connection and try again.");
+      return new InterpretationError("network");
     }
     if (error instanceof Anthropic.APIError) {
-      return new InterpretationError("api-error", `The Anthropic API returned an error (${error.status ?? "unknown"}). Please try again.`);
+      return new InterpretationError("api-error", error.status);
     }
     if (error instanceof Anthropic.AnthropicError) {
-      return new InterpretationError("malformed-response", "Claude's answer could not be understood. Please try again.");
+      return new InterpretationError("malformed-response");
     }
-    return new InterpretationError("api-error", "The interpretation failed unexpectedly. Please try again.");
+    return new InterpretationError("unexpected");
   }
 }

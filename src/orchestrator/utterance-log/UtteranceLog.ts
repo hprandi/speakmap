@@ -1,5 +1,6 @@
 import type { Graph } from "../../domain/Graph";
 import type { Cycle } from "../Cycle";
+import type { CycleFailure, MapFileFailure } from "../OrchestratorFailure";
 import type { ErrorKind, UtteranceLogEntry, UtteranceOutcome } from "./UtteranceLogEntry";
 
 export type UtteranceLogListener = (entries: readonly UtteranceLogEntry[]) => void;
@@ -17,7 +18,7 @@ export class UtteranceLog {
     return () => this.listeners.delete(listener);
   }
 
-  record(cycle: Cycle, outcome: UtteranceOutcome, graphAfter: Graph, reason?: string): void {
+  record(cycle: Cycle, outcome: UtteranceOutcome, graphAfter: Graph, failure?: CycleFailure): void {
     const entry: UtteranceLogEntry = {
       kind: "utterance",
       id: this.nextId("utterance", "U"),
@@ -26,7 +27,7 @@ export class UtteranceLog {
       transcript: cycle.transcript,
       interpretation: cycle.interpretation,
       outcome,
-      reason,
+      failure,
       graphBefore: cycle.graphBefore,
       graphAfter,
       flaggedErrors: [],
@@ -40,8 +41,8 @@ export class UtteranceLog {
     this.add({ kind: "map-loaded", id, time: new Date().toISOString(), fileName, graph });
   }
 
-  recordError(message: string): void {
-    this.add({ kind: "error", id: this.nextId("error", "E"), time: new Date().toISOString(), message });
+  recordFailure(failure: MapFileFailure): void {
+    this.add({ kind: "error", id: this.nextId("error", "E"), time: new Date().toISOString(), failure });
   }
 
   flagErrors(id: string, flaggedErrors: readonly ErrorKind[], errorNote: string): void {

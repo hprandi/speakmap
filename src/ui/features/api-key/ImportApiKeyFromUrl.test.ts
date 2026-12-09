@@ -15,16 +15,14 @@ function openApp(url: string, savedKey: string | null = null) {
   const apiKeyStorage = new ApiKeyStorage(memoryStorage());
   if (savedKey !== null) apiKeyStorage.set(savedKey);
   const replacedUrls: string[] = [];
-  const alerts: string[] = [];
 
-  importApiKeyFromUrl({
+  const outcome = importApiKeyFromUrl({
     url,
     replaceUrl: (newUrl) => replacedUrls.push(newUrl),
     apiKeyStorage,
-    alert: (message) => alerts.push(message),
   });
 
-  return { savedKey: apiKeyStorage.get(), replacedUrls, alerts };
+  return { outcome, savedKey: apiKeyStorage.get(), replacedUrls };
 }
 
 describe("importApiKeyFromUrl", () => {
@@ -38,7 +36,7 @@ describe("importApiKeyFromUrl", () => {
 
       // then
       expect(result.savedKey).toBe("test-key");
-      expect(result.alerts).toEqual([]);
+      expect(result.outcome).toBe("imported");
     });
 
     it("when the app opens with a valid invite, then it replaces the saved key", () => {
@@ -55,7 +53,7 @@ describe("importApiKeyFromUrl", () => {
     it.each([
       ["empty", ""],
       ["not base64url", "!!!"],
-    ])("when the app opens with an invite that is %s, then an alert says it is invalid and the saved key stays", (_case, invite) => {
+    ])("when the app opens with an invite that is %s, then the import is invalid and the saved key stays", (_case, invite) => {
       // given
       const url = `https://speakmap.app/#invite=${invite}`;
 
@@ -63,7 +61,7 @@ describe("importApiKeyFromUrl", () => {
       const result = openApp(url, "test-key");
 
       // then
-      expect(result.alerts).toEqual(["This invite link is invalid."]);
+      expect(result.outcome).toBe("invalid");
       expect(result.savedKey).toBe("test-key");
     });
 
@@ -99,7 +97,7 @@ describe("importApiKeyFromUrl", () => {
       // then
       expect(result.savedKey).toBe("test-key");
       expect(result.replacedUrls).toEqual([]);
-      expect(result.alerts).toEqual([]);
+      expect(result.outcome).toBe("absent");
     });
   });
 });

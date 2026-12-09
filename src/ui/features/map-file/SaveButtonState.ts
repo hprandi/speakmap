@@ -1,8 +1,9 @@
+export type SaveButtonStatus = "empty" | "unsaved" | "saved";
+
 export type SaveButtonState = {
-  readonly label: "Save" | "Saved";
+  readonly status: SaveButtonStatus;
   readonly emphasized: boolean;
   readonly disabled: boolean;
-  readonly accessibleName: string;
 };
 
 export type SaveButtonInput = {
@@ -11,9 +12,7 @@ export type SaveButtonInput = {
 };
 
 export function saveButtonState({ isMapEmpty, hasUnsavedChanges }: SaveButtonInput): SaveButtonState {
-  if (isMapEmpty) return { label: "Save", emphasized: false, disabled: true, accessibleName: "Save map" };
-  if (hasUnsavedChanges) {
-    return { label: "Save", emphasized: true, disabled: false, accessibleName: "Save map, unsaved changes" };
-  }
-  return { label: "Saved", emphasized: false, disabled: false, accessibleName: "Save map, all changes saved" };
+  if (isMapEmpty) return { status: "empty", emphasized: false, disabled: true };
+  if (hasUnsavedChanges) return { status: "unsaved", emphasized: true, disabled: false };
+  return { status: "saved", emphasized: false, disabled: false };
 }

@@ -1,6 +1,7 @@
 import type { Graph } from "../../domain/Graph";
 import type { InterpretationResult } from "../../domain/Interpreter";
 import type { SpeechLanguage } from "../../domain/SpeechLanguage";
+import type { CycleFailure, MapFileFailure } from "../OrchestratorFailure";
 
 export type UtteranceOutcome =
   | "applied"
@@ -20,7 +21,7 @@ export type UtteranceEntry = {
   readonly transcript?: string;
   readonly interpretation?: InterpretationResult;
   readonly outcome: UtteranceOutcome;
-  readonly reason?: string;
+  readonly failure?: CycleFailure;
   readonly graphBefore: Graph;
   readonly graphAfter: Graph;
   readonly flaggedErrors: readonly ErrorKind[];
@@ -39,7 +40,7 @@ export type ErrorEntry = {
   readonly kind: "error";
   readonly id: string;
   readonly time: string;
-  readonly message: string;
+  readonly failure: MapFileFailure;
 };
 
 export type UtteranceLogEntry = UtteranceEntry | MapLoadedEntry | ErrorEntry;

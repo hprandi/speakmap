@@ -1,10 +1,10 @@
-import type { Interpreter } from "../domain/Interpreter";
+import { InterpretationError, type Interpreter } from "../domain/Interpreter";
 import type { SpeechLanguage } from "../domain/SpeechLanguage";
-import type { Transcriber } from "../domain/Transcriber";
+import { TranscriptionError, type Transcriber } from "../domain/Transcriber";
 import type { GraphStore } from "../editor/GraphStore";
 import { MapFileCodec } from "../editor/MapFileCodec";
 import type { Cycle } from "./Cycle";
-import { ErrorMessages } from "./ErrorMessages";
+import type { CycleFailure, MapFileFailure } from "./OrchestratorFailure";
 import type { OrchestratorListener, OrchestratorState } from "./OrchestratorState";
 import type { UtteranceLog } from "./utterance-log/UtteranceLog";
 import type { UtteranceOutcome } from "./utterance-log/UtteranceLogEntry";
@@ -26,7 +26,6 @@ export class Orchestrator {
   private readonly utteranceLog: UtteranceLog;
   private readonly releaseTailMs: number;
   private readonly listeners = new Set<OrchestratorListener>();
-  private readonly errorMessages = new ErrorMessages();
   private readonly mapFileCodec = new MapFileCodec();
   private state: OrchestratorState = { status: "idle" };
   private cycle?: Cycle;
@@ -99,13 +98,16 @@ export class Orchestrator {
       cycle.interpretation = result;
 
       if ("error" in result) {
-        this.finish(cycle, "interpretation-error", result.error.message);
+        this.finish(cycle, "interpretation-error", {
+          code: "interpretation-returned-error",
+          message: result.error.message,
+        });
         return;
       }
 
       const applied = this.graphStore.apply(result.operations);
       if (applied.ok) this.finish(cycle, "applied");
-      else this.finish(cycle, "rejected", applied.reason);
+      else this.finish(cycle, "rejected", { code: "rejected", failure: applied.failure });
     } catch (error) {
       if (cycle === this.cycle) this.fail(cycle, error);
     }
@@ -113,13 +115,13 @@ export class Orchestrator {
 
   loadMap(fileName: string, text: string): void {
     if (this.state.status !== "idle") {
-      this.reportError("A map cannot be loaded while an utterance is in progress.");
+      this.reportFailure({ code: "load-while-busy" });
       return;
     }
 
     const decoded = this.mapFileCodec.decode(text);
     if (!decoded.ok) {
-      this.reportError(`Could not load ${fileName}: ${decoded.reason}`);
+      this.reportFailure({ code: "load-failed", fileName, failure: decoded.failure });
       return;
     }
 
@@ -128,9 +130,9 @@ export class Orchestrator {
     this.setState({ status: "idle", transcript: this.state.transcript });
   }
 
-  reportError(message: string): void {
-    this.utteranceLog.recordError(message);
-    this.setState({ ...this.state, errorMessage: message });
+  reportFailure(failure: MapFileFailure): void {
+    this.utteranceLog.recordFailure(failure);
+    this.setState({ ...this.state, failure });
   }
 
   cancel(): void {
@@ -145,18 +147,27 @@ export class Orchestrator {
 
   private fail(cycle: Cycle, error: unknown): void {
     const outcome = cycle.transcript === undefined ? "transcription-error" : "interpretation-error";
-    this.finish(cycle, outcome, this.errorMessages.of(error));
+    this.finish(cycle, outcome, failureOf(error));
   }
 
-  private finish(cycle: Cycle, outcome: UtteranceOutcome, reason?: string): void {
-    this.utteranceLog.record(cycle, outcome, this.graphStore.getGraph(), reason);
-    this.setState({ status: "idle", transcript: this.state.transcript, errorMessage: reason });
+  private finish(cycle: Cycle, outcome: UtteranceOutcome, failure?: CycleFailure): void {
+    this.utteranceLog.record(cycle, outcome, this.graphStore.getGraph(), failure);
+    this.setState({ status: "idle", transcript: this.state.transcript, failure });
   }
 
   private setState(state: OrchestratorState): void {
     this.state = state;
     for (const listener of this.listeners) listener(state);
   }
+}
+
+function failureOf(error: unknown): CycleFailure {
+  if (error instanceof TranscriptionError) return { code: "transcription-failed", reason: error.reason };
+  if (error instanceof InterpretationError) {
+    const { reason, status } = error;
+    return status === undefined ? { code: "interpretation-failed", reason } : { code: "interpretation-failed", reason, status };
+  }
+  return { code: "unexpected" };
 }
 
 function wait(milliseconds: number): Promise<void> {

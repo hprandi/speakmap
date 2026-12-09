@@ -55,7 +55,7 @@ console.log(`Wrote ${cases.length} draft cases to ${outputPath}`);
 for (const line of left) console.log(`Left out ${line}`);
 
 function noteFor(entry, interpretationFlagged) {
-  const parts = [`Recorded: ${entry.outcome}${entry.reason ? ` (${entry.reason})` : ""}.`];
+  const parts = [`Recorded: ${entry.outcome}${entry.failure ? ` (${JSON.stringify(entry.failure)})` : ""}.`];
   if (entry.flaggedErrors.length > 0) parts.push(`Flagged: ${entry.flaggedErrors.join(", ")}.`);
   if (interpretationFlagged) parts.push("Expected map still to be drafted from the error note.");
   if (entry.errorNote.trim()) parts.push(entry.errorNote.trim());

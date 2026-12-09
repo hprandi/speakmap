@@ -154,6 +154,7 @@ describe("WebSpeechTranscriber", () => {
       lastRecognition().end();
       await expect(transcript).rejects.toMatchObject({ reason: "unknown" });
     });
+
   });
 
   describe("Unsupported browser is reported", () => {
@@ -166,6 +167,7 @@ describe("WebSpeechTranscriber", () => {
       expect(unsupported.isSupported()).toBe(false);
       expect(() => unsupported.start("en-US")).toThrow(TranscriptionError);
     });
+
   });
 
   describe("Cancel", () => {

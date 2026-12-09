@@ -149,7 +149,7 @@ describe("ClaudeInterpreter", () => {
       expect(result).toEqual({ operations: [{ type: "undo" }] });
     });
 
-    it("when the response has an empty list of operations, then it fails as a malformed response", async () => {
+    it("when the response has an empty list of operations, then it fails as an empty response", async () => {
       // given
       const interpreter = interpreterAnswering({ result: { operations: [] } });
 
@@ -157,7 +157,7 @@ describe("ClaudeInterpreter", () => {
       const failure = interpret(interpreter);
 
       // then
-      await expect(failure).rejects.toMatchObject({ reason: "malformed-response" });
+      await expect(failure).rejects.toMatchObject({ reason: "empty-response" });
     });
   });
 
@@ -189,9 +189,9 @@ describe("ClaudeInterpreter", () => {
       await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "refused" });
     });
 
-    it("when the answer is cut off by max tokens, then it fails as a malformed response", async () => {
+    it("when the answer is cut off by max tokens, then it fails as a truncated response", async () => {
       const { interpreter } = interpreterReturning({ result: { operations: [{ type: "undo" }] } }, "max_tokens");
-      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "malformed-response" });
+      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "truncated-response" });
     });
 
     it("when the SDK cannot parse the answer, then it fails as a malformed response", async () => {
@@ -226,19 +226,13 @@ describe("ClaudeInterpreter", () => {
 
     it("when the API returns another error, then it fails as an API error with the status", async () => {
       const interpreter = interpreterFailing(apiError(500));
-      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "api-error", message: expect.stringContaining("500") });
+      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "api-error", status: 500 });
     });
 
-    it("when an unexpected error is thrown, then it fails as an API error", async () => {
+    it("when an unexpected error is thrown, then it fails as unexpected", async () => {
       const interpreter = interpreterFailing(new TypeError("boom"));
-      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "api-error" });
+      await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "unexpected" });
     });
 
-    it("when it fails, then the error is an InterpretationError with an app-written message", async () => {
-      const interpreter = interpreterFailing(apiError(401));
-      const error = await interpret(interpreter).catch((caught: unknown) => caught);
-      expect(error).toBeInstanceOf(InterpretationError);
-      expect(error).toMatchObject({ message: "The Anthropic API key is invalid. Check it and try again." });
-    });
   });
 });

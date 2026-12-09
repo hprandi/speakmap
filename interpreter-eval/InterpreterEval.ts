@@ -1,5 +1,10 @@
 import type { Graph } from "../src/domain/Graph";
-import { InterpretationError, type InterpretationResult, type Interpreter } from "../src/domain/Interpreter";
+import {
+  InterpretationError,
+  type InterpretationErrorReason,
+  type InterpretationResult,
+  type Interpreter,
+} from "../src/domain/Interpreter";
 import { GraphStore } from "../src/editor/GraphStore";
 import type { CaseFile, EvalCase } from "./CaseFile";
 import { MapMatcher } from "./MapMatcher";
@@ -80,7 +85,12 @@ type SelectedCase = {
   readonly evalCase: EvalCase;
 };
 
-const MODEL_OUTCOME_FAILURES = new Set(["refused", "malformed-response"]);
+const MODEL_OUTCOME_FAILURES = new Set<InterpretationErrorReason>([
+  "refused",
+  "truncated-response",
+  "malformed-response",
+  "empty-response",
+]);
 
 export class InterpreterEval {
   private readonly interpreter: Interpreter;
@@ -171,14 +181,19 @@ export class InterpreterEval {
       );
     } catch (error) {
       if (error instanceof InterpretationError && MODEL_OUTCOME_FAILURES.has(error.reason)) {
-        return { failure: error.message };
+        return { failure: `failed: ${error.reason}` };
       }
-      throw new EvalStoppedError(file, evalCase.id, run, error instanceof Error ? error.message : String(error));
+      throw new EvalStoppedError(file, evalCase.id, run, stopReason(error));
     }
   }
 }
 
 type ModelFailure = { readonly failure: string };
+
+function stopReason(error: unknown): string {
+  if (error instanceof InterpretationError) return error.status === undefined ? error.reason : `${error.reason} ${error.status}`;
+  return error instanceof Error ? error.message : String(error);
+}
 
 function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure): { graph: Graph; outcome: RunOutcome } {
   const unchanged = (message: string) => ({ graph: evalCase.inputGraph, outcome: { kind: "message", message } as const });
@@ -189,7 +204,7 @@ function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure):
   const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
   const store = new GraphStore(evalCase.inputGraph, history);
   const applied = store.apply(answer.operations);
-  if (!applied.ok) return unchanged(`Rejected: ${applied.reason}`);
+  if (!applied.ok) return unchanged(`rejected: ${JSON.stringify(applied.failure)}`);
 
   return { graph: applied.graph, outcome: { kind: "map", graph: applied.graph } };
 }

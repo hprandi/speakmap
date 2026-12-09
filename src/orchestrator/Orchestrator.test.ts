@@ -238,17 +238,20 @@ describe("Orchestrator", () => {
     });
   });
 
-  describe("Error messages", () => {
-    it("when a step fails, then the user message for that failure is shown", async () => {
+  describe("Errors leave the map unchanged and the app usable", () => {
+    it("when the transcription fails, then the failure is its code", async () => {
+      // given
       const { transcriber, orchestrator } = setupOrchestrator();
       orchestrator.startCapture("en-US");
       const cycle = orchestrator.stopCapture();
       await vi.waitFor(() => expect(orchestrator.getState().status).toBe("transcribing"));
+
+      // when
       transcriber.transcript.reject(new TranscriptionError("microphone-denied"));
       await cycle;
-      expect(orchestrator.getState().errorMessage).toBe(
-        "Microphone access is required. Allow it in your browser and try again.",
-      );
+
+      // then
+      expect(orchestrator.getState().failure).toEqual({ code: "transcription-failed", reason: "microphone-denied" });
     });
   });
 
@@ -293,7 +296,7 @@ describe("Orchestrator", () => {
       context.orchestrator.cancel();
       context.interpreter.result.reject(new Error("aborted"));
       await cycle;
-      expect(context.orchestrator.getState().errorMessage).toBeUndefined();
+      expect(context.orchestrator.getState().failure).toBeUndefined();
     });
   });
 
@@ -311,7 +314,7 @@ describe("Orchestrator", () => {
       expect(context.graphStore.getHistory()).toEqual(loadedHistory);
     });
 
-    it("when a file is loaded after an error, then the error message is cleared", async () => {
+    it("when a file is loaded after an error, then the failure is cleared", async () => {
       // given
       const context = setupOrchestrator();
       await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
@@ -320,7 +323,7 @@ describe("Orchestrator", () => {
       context.orchestrator.loadMap("pricing.json", validFile);
 
       // then
-      expect(context.orchestrator.getState().errorMessage).toBeUndefined();
+      expect(context.orchestrator.getState().failure).toBeUndefined();
     });
   });
 
@@ -336,7 +339,11 @@ describe("Orchestrator", () => {
 
       // then
       expect(context.graphStore.getGraph()).toBe(before);
-      expect(context.orchestrator.getState().errorMessage).toBe("Could not load pricing.json: Node 9 does not exist.");
+      expect(context.orchestrator.getState().failure).toEqual({
+        code: "load-failed",
+        fileName: "pricing.json",
+        failure: { code: "missing-node", nodeId: 9 },
+      });
     });
   });
 
@@ -354,21 +361,24 @@ describe("Orchestrator", () => {
       expect(context.graphStore.getGraph()).toBe(before);
       expect(context.orchestrator.getState()).toMatchObject({
         status: "interpreting",
-        errorMessage: "A map cannot be loaded while an utterance is in progress.",
+        failure: { code: "load-while-busy" },
       });
     });
   });
 
   describe("Save and load errors are shown", () => {
-    it("when a save error is reported, then the user is told", () => {
+    it("when a save error is reported, then the failure carries the browser's text", () => {
       // given
       const context = setupOrchestrator();
 
       // when
-      context.orchestrator.reportError("Could not save the map: The folder cannot be written.");
+      context.orchestrator.reportFailure({ code: "save-failed", detail: "The folder cannot be written." });
 
       // then
-      expect(context.orchestrator.getState().errorMessage).toBe("Could not save the map: The folder cannot be written.");
+      expect(context.orchestrator.getState().failure).toEqual({
+        code: "save-failed",
+        detail: "The folder cannot be written.",
+      });
     });
   });
 

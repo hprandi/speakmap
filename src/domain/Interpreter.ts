@@ -17,19 +17,24 @@ export interface Interpreter {
 
 export type InterpretationErrorReason =
   | "refused"
+  | "truncated-response"
   | "malformed-response"
+  | "empty-response"
   | "invalid-key"
   | "rate-limited"
   | "network"
   | "aborted"
-  | "api-error";
+  | "api-error"
+  | "unexpected";
 
 export class InterpretationError extends Error {
   readonly reason: InterpretationErrorReason;
+  readonly status?: number;
 
-  constructor(reason: InterpretationErrorReason, message: string = reason) {
-    super(message);
+  constructor(reason: InterpretationErrorReason, status?: number) {
+    super(reason);
     this.name = "InterpretationError";
     this.reason = reason;
+    this.status = status;
   }
 }

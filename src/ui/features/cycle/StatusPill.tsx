@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 import errorIcon from "../../assets/icons/error.svg";
 import { Icon } from "../../components/Icon";
-import type { StatusPillTone } from "./StatusPillState";
+import { messages } from "../../messages/Messages";
+import type { StatusPillDetail, StatusPillTone } from "./StatusPillState";
 import { useStatusPillState } from "./UseStatusPillState";
 import "./StatusPill.css";
 
@@ -11,7 +12,9 @@ type StatusPillProps = {
 };
 
 export function StatusPill({ orchestrator }: StatusPillProps) {
-  const { tone, label, detail, keyHint } = useStatusPillState(orchestrator);
+  const { tone, detail: detailState, keyHint } = useStatusPillState(orchestrator);
+  const label = messages.statusPillTone[tone];
+  const detail = detailText(detailState);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number>();
 
@@ -29,15 +32,33 @@ export function StatusPill({ orchestrator }: StatusPillProps) {
           {label !== "" && <span className="status-pill-label">{label}</span>}
           {detail !== "" && <span className="status-pill-detail">{detail}</span>}
         </div>
-        {keyHint === "Space" && <kbd className="status-pill-key">Space</kbd>}
-        {keyHint === "Esc" && (
-          <button type="button" className="status-pill-cancel" aria-label="Cancel (Esc)" onClick={() => orchestrator.cancel()}>
-            <kbd className="status-pill-key">Esc</kbd>
+        {keyHint === "space" && <kbd className="status-pill-key">{messages.key.space}</kbd>}
+        {keyHint === "escape" && (
+          <button
+            type="button"
+            className="status-pill-cancel"
+            aria-label={`Cancel (${messages.key.escape})`}
+            onClick={() => orchestrator.cancel()}
+          >
+            <kbd className="status-pill-key">{messages.key.escape}</kbd>
           </button>
         )}
       </div>
     </div>
   );
+}
+
+function detailText(detail: StatusPillDetail): string {
+  switch (detail.kind) {
+    case "none":
+      return "";
+    case "hint":
+      return messages.statusPillHint;
+    case "transcript":
+      return detail.text;
+    case "failure":
+      return messages.failure(detail.failure);
+  }
 }
 
 function rowWidthStyle(rowWidth: number | undefined): CSSProperties | undefined {

@@ -14,12 +14,11 @@ export type TranscriptionErrorReason =
   | "network"
   | "unknown";
 
-/** Rejection reason of `Transcriber.stop()`, turned into a user message by the Orchestrator. */
 export class TranscriptionError extends Error {
   readonly reason: TranscriptionErrorReason;
 
-  constructor(reason: TranscriptionErrorReason, message: string = reason) {
-    super(message);
+  constructor(reason: TranscriptionErrorReason) {
+    super(reason);
     this.name = "TranscriptionError";
     this.reason = reason;
   }
