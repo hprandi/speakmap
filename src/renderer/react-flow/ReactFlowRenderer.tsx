@@ -1,24 +1,15 @@
-import {
-  Background,
-  ReactFlow,
-  ReactFlowProvider,
-  useReactFlow,
-  type Edge,
-  type NodeChangeset,
-} from "@xyflow/react";
+import { Background, ReactFlow, ReactFlowProvider, type Edge, type NodeChangeset } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Graph } from "../../domain/Graph";
 import type { RendererProps } from "../../domain/RendererProps";
-import { ComfortZoneCamera, type MapRect } from "./ComfortZoneCamera";
 import { MapNode, type MapFlowNode } from "./MapNode";
 import { QuadrantLayout, type NodePlacement, type NodeSize } from "./QuadrantLayout";
 import "./ReactFlowRenderer.css";
+import { useComfortZoneCamera } from "./UseComfortZoneCamera";
 
 const layout = new QuadrantLayout();
-const camera = new ComfortZoneCamera(0.7);
 const nodeTypes = { map: MapNode };
-const CAMERA_TRANSITION_MS = 300;
 
 export function ReactFlowRenderer({ graph }: RendererProps) {
   return (
@@ -31,37 +22,16 @@ export function ReactFlowRenderer({ graph }: RendererProps) {
 function MapCanvas({ graph }: RendererProps) {
   const [sizes, setSizes] = useState<ReadonlyMap<number, NodeSize>>(new Map());
   const containerRef = useRef<HTMLDivElement>(null);
-  const hasCenteredRoot = useRef(false);
-  const { getViewport, setViewport } = useReactFlow();
 
   const placements = useMemo(() => layout.place(graph, sizes), [graph, sizes]);
   const nodes = useMemo(() => toFlowNodes(graph, placements, sizes), [graph, placements, sizes]);
   const edges = useMemo(() => toFlowEdges(graph, placements), [graph, placements]);
 
   const onNodesChange = useCallback((changes: NodeChangeset<MapFlowNode>) => {
-    setSizes((previous) => withMeasuredSizes(previous, changes));
+    setSizes((previous) => applyMeasuredSizes(previous, changes));
   }, []);
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (container === null || !graph.nodes.every((node) => sizes.has(node.id))) return;
-    const area = { width: container.clientWidth, height: container.clientHeight };
-
-    if (!hasCenteredRoot.current) {
-      const root = graph.nodes.find((node) => node.parentId === undefined);
-      if (root === undefined) return;
-      hasCenteredRoot.current = true;
-      const rootView = camera.centerOn(rectOf(root.id, placements, sizes), area, 1);
-      const focusView =
-        graph.focusId === undefined ? undefined : camera.follow(rootView, area, rectOf(graph.focusId, placements, sizes));
-      void setViewport(focusView ?? rootView);
-      return;
-    }
-
-    if (graph.focusId === undefined) return;
-    const next = camera.follow(getViewport(), area, rectOf(graph.focusId, placements, sizes));
-    if (next !== undefined) void setViewport(next, { duration: CAMERA_TRANSITION_MS });
-  }, [graph, placements, sizes, getViewport, setViewport]);
+  useComfortZoneCamera(graph, placements, sizes, containerRef);
 
   return (
     <div className="map-renderer" ref={containerRef}>
@@ -125,7 +95,7 @@ function toFlowEdges(graph: Graph, placements: ReadonlyMap<number, NodePlacement
   });
 }
 
-function withMeasuredSizes(
+function applyMeasuredSizes(
   previous: ReadonlyMap<number, NodeSize>,
   changes: NodeChangeset<MapFlowNode>,
 ): ReadonlyMap<number, NodeSize> {
@@ -140,10 +110,4 @@ function withMeasuredSizes(
     next.set(id, { width, height });
   }
   return next ?? previous;
-}
-
-function rectOf(id: number, placements: ReadonlyMap<number, NodePlacement>, sizes: ReadonlyMap<number, NodeSize>): MapRect {
-  const placement = placements.get(id)!;
-  const size = sizes.get(id)!;
-  return { x: placement.x, y: placement.y, width: size.width, height: size.height };
 }
