@@ -7,7 +7,6 @@ import {
 } from "../src/domain/Interpreter";
 import { GraphStore } from "../src/editor/GraphStore";
 import type { CaseFile, EvalCase } from "./CaseFile";
-import { formatCode } from "./FormatCode";
 import { MapMatcher } from "./MapMatcher";
 
 export type RunOutcome =
@@ -182,7 +181,7 @@ export class InterpreterEval {
       );
     } catch (error) {
       if (error instanceof InterpretationError && MODEL_OUTCOME_FAILURES.has(error.reason)) {
-        return { failure: `failed: ${formatCode({ code: error.reason })}` };
+        return { failure: `failed: ${error.reason}` };
       }
       throw new EvalStoppedError(file, evalCase.id, run, stopReason(error));
     }
@@ -192,7 +191,7 @@ export class InterpreterEval {
 type ModelFailure = { readonly failure: string };
 
 function stopReason(error: unknown): string {
-  if (error instanceof InterpretationError) return formatCode({ code: error.reason, status: error.status });
+  if (error instanceof InterpretationError) return error.status === undefined ? error.reason : `${error.reason} ${error.status}`;
   return error instanceof Error ? error.message : String(error);
 }
 
@@ -205,7 +204,7 @@ function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure):
   const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
   const store = new GraphStore(evalCase.inputGraph, history);
   const applied = store.apply(answer.operations);
-  if (!applied.ok) return unchanged(`rejected: ${formatCode(applied.rejection)}`);
+  if (!applied.ok) return unchanged(`rejected: ${JSON.stringify(applied.failure)}`);
 
   return { graph: applied.graph, outcome: { kind: "map", graph: applied.graph } };
 }

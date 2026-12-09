@@ -1,6 +1,6 @@
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
-import type { Rejection } from "../domain/Rejection";
+import type { ApplyFailure } from "../domain/ApplyFailure";
 import { OperationApplier, type ApplyResult, type EditOperation } from "./OperationApplier";
 
 export type GraphStoreState = {
@@ -102,8 +102,8 @@ export class GraphStore {
     for (const listener of this.listeners) listener(this.state);
   }
 
-  private reject(rejection: Rejection): ApplyResult {
-    return { ok: false, rejection };
+  private reject(failure: ApplyFailure): ApplyResult {
+    return { ok: false, failure };
   }
 }
 

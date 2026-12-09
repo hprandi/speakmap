@@ -1,9 +1,36 @@
+import type { ApplyFailure } from "../../domain/ApplyFailure";
+import type { ImportMapFailure } from "../../domain/ImportMapFailure";
 import type { InterpretationErrorReason } from "../../domain/Interpreter";
-import type { MapFileProblem } from "../../domain/MapFileProblem";
-import type { MapProblem } from "../../domain/MapProblem";
-import type { Rejection } from "../../domain/Rejection";
+import type { InvalidMapFailure } from "../../domain/InvalidMapFailure";
 import type { TranscriptionErrorReason } from "../../domain/Transcriber";
-import type { OrchestratorError } from "../../orchestrator/OrchestratorError";
+import type { OrchestratorFailure } from "../../orchestrator/OrchestratorFailure";
+
+export const messages = {
+  failure: failureMessage,
+  statusPillTone: {
+    idle: "Ready",
+    listening: "Listening",
+    transcribing: "Transcribing",
+    mapping: "Mapping",
+    error: "",
+  },
+  statusPillHint: "Hold",
+  key: {
+    space: "Space",
+    escape: "Esc",
+  },
+  saveButtonLabel: {
+    empty: "Save",
+    unsaved: "Save",
+    saved: "Saved",
+  },
+  saveButtonName: {
+    empty: "Save map",
+    unsaved: "Save map, unsaved changes",
+    saved: "Save map, all changes saved",
+  },
+  invalidInvite: "This invite link is invalid.",
+} as const;
 
 const TRANSCRIPTION_MESSAGES: Record<TranscriptionErrorReason, string> = {
   unsupported: "This browser cannot transcribe speech. Use Chrome, Edge or Safari.",
@@ -25,31 +52,31 @@ const INTERPRETATION_MESSAGES: Record<Exclude<InterpretationErrorReason, "api-er
   unexpected: "The interpretation failed unexpectedly. Please try again.",
 };
 
-export function errorMessage(error: OrchestratorError): string {
-  switch (error.code) {
+function failureMessage(failure: OrchestratorFailure): string {
+  switch (failure.code) {
     case "transcription-failed":
-      return TRANSCRIPTION_MESSAGES[error.reason];
+      return TRANSCRIPTION_MESSAGES[failure.reason];
     case "interpretation-failed":
-      return error.reason === "api-error"
-        ? `The Anthropic API returned an error (${error.status ?? "unknown"}). Please try again.`
-        : INTERPRETATION_MESSAGES[error.reason];
+      return failure.reason === "api-error"
+        ? `The Anthropic API returned an error (${failure.status ?? "unknown"}). Please try again.`
+        : INTERPRETATION_MESSAGES[failure.reason];
     case "interpretation-returned-error":
-      return error.message;
+      return failure.message;
     case "rejected":
-      return rejectionMessage(error.rejection);
+      return applyFailureMessage(failure.failure);
     case "unexpected":
       return "Something went wrong. Please try again.";
     case "load-failed":
-      return `Could not load ${error.fileName}: ${mapFileProblemMessage(error.problem)}`;
+      return `Could not load ${failure.fileName}: ${importMapFailureMessage(failure.failure)}`;
     case "load-while-busy":
       return "A map cannot be loaded while an utterance is in progress.";
     case "save-failed":
-      return `Could not save the map: ${error.detail}`;
+      return `Could not save the map: ${failure.detail}`;
   }
 }
 
-function rejectionMessage(rejection: Rejection): string {
-  switch (rejection.code) {
+function applyFailureMessage(failure: ApplyFailure): string {
+  switch (failure.code) {
     case "no-operations":
       return "There are no operations to apply.";
     case "undo-not-first":
@@ -57,12 +84,12 @@ function rejectionMessage(rejection: Rejection): string {
     case "nothing-to-undo":
       return "There is nothing to undo.";
     default:
-      return mapProblemMessage(rejection);
+      return invalidMapFailureMessage(failure);
   }
 }
 
-function mapFileProblemMessage(problem: MapFileProblem): string {
-  switch (problem.code) {
+function importMapFailureMessage(failure: ImportMapFailure): string {
+  switch (failure.code) {
     case "invalid-json":
       return "The file is not valid JSON.";
     case "not-a-map-file":
@@ -72,25 +99,25 @@ function mapFileProblemMessage(problem: MapFileProblem): string {
     case "wrong-field-types":
       return "The file has fields of the wrong type.";
     case "invalid-history-entry":
-      return `History entry ${problem.entry}: ${mapProblemMessage(problem.problem)}`;
+      return `History entry ${failure.entry}: ${invalidMapFailureMessage(failure.failure)}`;
     default:
-      return mapProblemMessage(problem);
+      return invalidMapFailureMessage(failure);
   }
 }
 
-function mapProblemMessage(problem: MapProblem): string {
-  switch (problem.code) {
+function invalidMapFailureMessage(failure: InvalidMapFailure): string {
+  switch (failure.code) {
     case "missing-node":
-      return `Node ${problem.nodeId} does not exist.`;
+      return `Node ${failure.nodeId} does not exist.`;
     case "empty-text":
       return "A node cannot have an empty text.";
     case "node-under-own-descendant":
-      return `Node ${problem.nodeId} cannot be under its own descendant.`;
+      return `Node ${failure.nodeId} cannot be under its own descendant.`;
     case "multiple-roots":
-      return `Nodes ${problem.nodeIds[0]} and ${problem.nodeIds[1]} are both roots.`;
+      return `Nodes ${failure.nodeIds[0]} and ${failure.nodeIds[1]} are both roots.`;
     case "repeated-label":
-      return `Label ${problem.nodeId} is used by more than one node.`;
+      return `Label ${failure.nodeId} is used by more than one node.`;
     case "next-label-not-above":
-      return `The next label ${problem.nextId} is not above the highest label ${problem.highest}.`;
+      return `The next label ${failure.nextId} is not above the highest label ${failure.highest}.`;
   }
 }

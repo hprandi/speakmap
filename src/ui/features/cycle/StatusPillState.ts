@@ -1,4 +1,4 @@
-import type { OrchestratorError } from "../../../orchestrator/OrchestratorError";
+import type { OrchestratorFailure } from "../../../orchestrator/OrchestratorFailure";
 import type { OrchestratorState } from "../../../orchestrator/OrchestratorState";
 
 export type StatusPillTone = "idle" | "listening" | "transcribing" | "mapping" | "error";
@@ -9,7 +9,7 @@ export type StatusPillDetail =
   | { readonly kind: "none" }
   | { readonly kind: "hint" }
   | { readonly kind: "transcript"; readonly text: string }
-  | { readonly kind: "error"; readonly error: OrchestratorError };
+  | { readonly kind: "failure"; readonly failure: OrchestratorFailure };
 
 export type StatusPillState = {
   readonly tone: StatusPillTone;
@@ -20,8 +20,8 @@ export type StatusPillState = {
 export function toStatusPillState(state: OrchestratorState): StatusPillState {
   switch (state.status) {
     case "idle":
-      if (state.error !== undefined) {
-        return { tone: "error", detail: { kind: "error", error: state.error }, keyHint: null };
+      if (state.failure !== undefined) {
+        return { tone: "error", detail: { kind: "failure", failure: state.failure }, keyHint: null };
       }
       return { tone: "idle", detail: transcriptOr(state.transcript, { kind: "hint" }), keyHint: "space" };
     case "listening":

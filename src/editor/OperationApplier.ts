@@ -8,15 +8,15 @@ import type {
   SetTextOperation,
   UndoOperation,
 } from "../domain/Operation";
-import type { MapProblem } from "../domain/MapProblem";
-import type { Rejection } from "../domain/Rejection";
+import type { InvalidMapFailure } from "../domain/InvalidMapFailure";
+import type { ApplyFailure } from "../domain/ApplyFailure";
 import { IntegrityRules } from "./IntegrityRules";
 
 export type EditOperation = Exclude<Operation, UndoOperation>;
 
 export type ApplyResult =
   | { readonly ok: true; readonly graph: Graph }
-  | { readonly ok: false; readonly rejection: Rejection };
+  | { readonly ok: false; readonly failure: ApplyFailure };
 
 type Draft = {
   nodes: GraphNode[];
@@ -45,7 +45,7 @@ export class OperationApplier {
     return { ok: true, graph: result };
   }
 
-  private applyOperation(draft: Draft, operation: EditOperation): MapProblem | undefined {
+  private applyOperation(draft: Draft, operation: EditOperation): InvalidMapFailure | undefined {
     switch (operation.type) {
       case "add_node":
         return this.addNode(draft, operation);
@@ -60,7 +60,7 @@ export class OperationApplier {
     }
   }
 
-  private addNode(draft: Draft, operation: AddNodeOperation): MapProblem | undefined {
+  private addNode(draft: Draft, operation: AddNodeOperation): InvalidMapFailure | undefined {
     if (operation.parentId === draft.nextId) return missingNode(operation.parentId);
     draft.nodes.push({ id: draft.nextId, text: operation.text.trim(), parentId: operation.parentId });
     draft.createdIds.push(draft.nextId);
@@ -68,21 +68,21 @@ export class OperationApplier {
     return undefined;
   }
 
-  private deleteNode(draft: Draft, operation: DeleteNodeOperation): MapProblem | undefined {
+  private deleteNode(draft: Draft, operation: DeleteNodeOperation): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, operation.id)) return missingNode(operation.id);
     this.deleteSubtree(draft, operation.id);
     return undefined;
   }
 
-  private setParent(draft: Draft, operation: SetParentOperation): MapProblem | undefined {
+  private setParent(draft: Draft, operation: SetParentOperation): InvalidMapFailure | undefined {
     return this.replaceNode(draft, operation.id, (node) => ({ ...node, parentId: operation.parentId }));
   }
 
-  private setText(draft: Draft, operation: SetTextOperation): MapProblem | undefined {
+  private setText(draft: Draft, operation: SetTextOperation): InvalidMapFailure | undefined {
     return this.replaceNode(draft, operation.id, (node) => ({ ...node, text: operation.text.trim() }));
   }
 
-  private setFocus(draft: Draft, operation: SetFocusOperation): MapProblem | undefined {
+  private setFocus(draft: Draft, operation: SetFocusOperation): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, operation.id)) return missingNode(operation.id);
     draft.focusTargetId = operation.id;
     return undefined;
@@ -103,7 +103,7 @@ export class OperationApplier {
     draft.nodes = draft.nodes.filter((node) => !deletedIds.has(node.id));
   }
 
-  private replaceNode(draft: Draft, id: number, change: (node: GraphNode) => GraphNode): MapProblem | undefined {
+  private replaceNode(draft: Draft, id: number, change: (node: GraphNode) => GraphNode): InvalidMapFailure | undefined {
     if (!hasNode(draft.nodes, id)) return missingNode(id);
     draft.nodes = draft.nodes.map((node) => (node.id === id ? change(node) : node));
     return undefined;
@@ -130,12 +130,12 @@ export class OperationApplier {
     return { nodes: draft.nodes, nextId: draft.nextId, focusId };
   }
 
-  private reject(rejection: Rejection): ApplyResult {
-    return { ok: false, rejection };
+  private reject(failure: ApplyFailure): ApplyResult {
+    return { ok: false, failure };
   }
 }
 
-function missingNode(id: number): MapProblem {
+function missingNode(id: number): InvalidMapFailure {
   return { code: "missing-node", nodeId: id };
 }
 

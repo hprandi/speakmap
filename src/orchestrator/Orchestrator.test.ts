@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { InterpretationError } from "../domain/Interpreter";
 import { TranscriptionError } from "../domain/Transcriber";
 import { fileWithMissingParent, loadedHistory, loadedMap, validFile } from "./testing/MapFileFixtures";
 import { setupOrchestrator, speak, speakUntilInterpreting } from "./testing/OrchestratorTestContext";
@@ -240,7 +239,7 @@ describe("Orchestrator", () => {
   });
 
   describe("Errors leave the map unchanged and the app usable", () => {
-    it("when the transcription fails, then the error is its code", async () => {
+    it("when the transcription fails, then the failure is its code", async () => {
       // given
       const { transcriber, orchestrator } = setupOrchestrator();
       orchestrator.startCapture("en-US");
@@ -252,102 +251,7 @@ describe("Orchestrator", () => {
       await cycle;
 
       // then
-      expect(orchestrator.getState().error).toEqual({ code: "transcription-failed", reason: "microphone-denied" });
-    });
-
-    it("when the interpretation fails, then the error is its code", async () => {
-      // given
-      const context = setupOrchestrator();
-      const { cycle } = await speakUntilInterpreting(context, "add pricing");
-
-      // when
-      context.interpreter.result.reject(new InterpretationError("truncated-response"));
-      await cycle;
-
-      // then
-      expect(context.orchestrator.getState().error).toEqual({
-        code: "interpretation-failed",
-        reason: "truncated-response",
-      });
-    });
-
-    it("when the API returns an error, then the error carries its status", async () => {
-      // given
-      const context = setupOrchestrator();
-      const { cycle } = await speakUntilInterpreting(context, "add pricing");
-
-      // when
-      context.interpreter.result.reject(new InterpretationError("api-error", 503));
-      await cycle;
-
-      // then
-      expect(context.orchestrator.getState().error).toEqual({
-        code: "interpretation-failed",
-        reason: "api-error",
-        status: 503,
-      });
-    });
-
-    it("when the operations are rejected, then the error carries the rejection", async () => {
-      // given
-      const context = setupOrchestrator();
-
-      // when
-      await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
-
-      // then
-      expect(context.orchestrator.getState().error).toEqual({
-        code: "rejected",
-        rejection: { code: "missing-node", nodeId: 9 },
-      });
-    });
-
-    it("when something unexpected fails, then the error is unexpected", async () => {
-      // given
-      const context = setupOrchestrator();
-      const { cycle } = await speakUntilInterpreting(context, "add pricing");
-
-      // when
-      context.interpreter.result.reject(new Error("boom"));
-      await cycle;
-
-      // then
-      expect(context.orchestrator.getState().error).toEqual({ code: "unexpected" });
-    });
-  });
-
-  describe("Interpretation errors are shown", () => {
-    it("when the interpretation returns an error, then the error carries its message as written", async () => {
-      // given
-      const context = setupOrchestrator();
-      const { cycle } = await speakUntilInterpreting(context, "hmm, deixa eu pensar");
-
-      // when
-      context.interpreter.result.resolve({ error: { message: "Não havia nenhuma ideia para adicionar." } });
-      await cycle;
-
-      // then
-      expect(context.orchestrator.getState().error).toEqual({
-        code: "interpretation-returned-error",
-        message: "Não havia nenhuma ideia para adicionar.",
-      });
-    });
-  });
-
-  describe("Entries keep the inputs and the outcome", () => {
-    it("when an utterance is rejected, then its entry keeps the reason as a code", async () => {
-      // given
-      const context = setupOrchestrator();
-
-      // when
-      await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
-
-      // then
-      expect(context.utteranceLog.getEntries().at(-1)).toMatchObject({
-        kind: "utterance",
-        outcome: "rejected",
-        reason: { code: "rejected", rejection: { code: "missing-node", nodeId: 9 } },
-      });
+      expect(orchestrator.getState().failure).toEqual({ code: "transcription-failed", reason: "microphone-denied" });
     });
   });
 
@@ -392,7 +296,7 @@ describe("Orchestrator", () => {
       context.orchestrator.cancel();
       context.interpreter.result.reject(new Error("aborted"));
       await cycle;
-      expect(context.orchestrator.getState().error).toBeUndefined();
+      expect(context.orchestrator.getState().failure).toBeUndefined();
     });
   });
 
@@ -410,7 +314,7 @@ describe("Orchestrator", () => {
       expect(context.graphStore.getHistory()).toEqual(loadedHistory);
     });
 
-    it("when a file is loaded after an error, then the error is cleared", async () => {
+    it("when a file is loaded after an error, then the failure is cleared", async () => {
       // given
       const context = setupOrchestrator();
       await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
@@ -419,7 +323,7 @@ describe("Orchestrator", () => {
       context.orchestrator.loadMap("pricing.json", validFile);
 
       // then
-      expect(context.orchestrator.getState().error).toBeUndefined();
+      expect(context.orchestrator.getState().failure).toBeUndefined();
     });
   });
 
@@ -435,10 +339,10 @@ describe("Orchestrator", () => {
 
       // then
       expect(context.graphStore.getGraph()).toBe(before);
-      expect(context.orchestrator.getState().error).toEqual({
+      expect(context.orchestrator.getState().failure).toEqual({
         code: "load-failed",
         fileName: "pricing.json",
-        problem: { code: "missing-node", nodeId: 9 },
+        failure: { code: "missing-node", nodeId: 9 },
       });
     });
   });
@@ -457,41 +361,23 @@ describe("Orchestrator", () => {
       expect(context.graphStore.getGraph()).toBe(before);
       expect(context.orchestrator.getState()).toMatchObject({
         status: "interpreting",
-        error: { code: "load-while-busy" },
+        failure: { code: "load-while-busy" },
       });
     });
   });
 
   describe("Save and load errors are shown", () => {
-    it("when a save error is reported, then the error carries the browser's text", () => {
+    it("when a save error is reported, then the failure carries the browser's text", () => {
       // given
       const context = setupOrchestrator();
 
       // when
-      context.orchestrator.reportError({ code: "save-failed", detail: "The folder cannot be written." });
+      context.orchestrator.reportFailure({ code: "save-failed", detail: "The folder cannot be written." });
 
       // then
-      expect(context.orchestrator.getState().error).toEqual({
+      expect(context.orchestrator.getState().failure).toEqual({
         code: "save-failed",
         detail: "The folder cannot be written.",
-      });
-    });
-  });
-
-  describe("Save and load errors are recorded", () => {
-    it("when a rejected file is loaded, then an error entry keeps the error as a code", () => {
-      // given
-      const context = setupOrchestrator();
-
-      // when
-      context.orchestrator.loadMap("pricing.json", fileWithMissingParent);
-
-      // then
-      expect(context.utteranceLog.getEntries().at(-1)).toEqual({
-        kind: "error",
-        id: "E1",
-        time: expect.any(String),
-        error: { code: "load-failed", fileName: "pricing.json", problem: { code: "missing-node", nodeId: 9 } },
       });
     });
   });

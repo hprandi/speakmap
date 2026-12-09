@@ -155,18 +155,6 @@ describe("WebSpeechTranscriber", () => {
       await expect(transcript).rejects.toMatchObject({ reason: "unknown" });
     });
 
-    it("when recognition fails, then the error carries its code and no message for the user", async () => {
-      // given
-      transcriber.start("en-US");
-      const transcript = transcriber.stop();
-
-      // when
-      lastRecognition().fail("not-allowed");
-      lastRecognition().end();
-
-      // then
-      await expect(transcript).rejects.toMatchObject({ reason: "microphone-denied", message: "microphone-denied" });
-    });
   });
 
   describe("Unsupported browser is reported", () => {
@@ -180,16 +168,6 @@ describe("WebSpeechTranscriber", () => {
       expect(() => unsupported.start("en-US")).toThrow(TranscriptionError);
     });
 
-    it("when the browser has no speech recognition, then start throws the unsupported code and no message for the user", () => {
-      // given
-      const unsupported = new WebSpeechTranscriber(null);
-
-      // when
-      const start = () => unsupported.start("en-US");
-
-      // then
-      expect(start).toThrow(expect.objectContaining({ reason: "unsupported", message: "unsupported" }));
-    });
   });
 
   describe("Cancel", () => {

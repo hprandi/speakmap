@@ -7,25 +7,14 @@ import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
 import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
+import { messages } from "../../messages/Messages";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
 import { ReplaceMapDialog } from "./ReplaceMapDialog";
-import { saveButtonState, type SaveButtonStatus } from "./SaveButtonState";
+import { saveButtonState } from "./SaveButtonState";
 import { useLeavePageWarning } from "./UseLeavePageWarning";
 
 const codec = new MapFileCodec();
-
-const SAVE_BUTTON_LABELS: Record<SaveButtonStatus, string> = {
-  empty: "Save",
-  unsaved: "Save",
-  saved: "Saved",
-};
-
-const SAVE_BUTTON_NAMES: Record<SaveButtonStatus, string> = {
-  empty: "Save map",
-  unsaved: "Save map, unsaved changes",
-  saved: "Save map, all changes saved",
-};
 
 type MapFileBarProps = {
   readonly graphStore: GraphStore;
@@ -48,7 +37,7 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
       const outcome = await saveJsonFile(defaultMapFileName(savedAt), json);
       if (outcome === "saved") graphStore.markSaved(savedGraph);
     } catch (error) {
-      orchestrator.reportError({ code: "save-failed", detail: messageOf(error) });
+      orchestrator.reportFailure({ code: "save-failed", detail: messageOf(error) });
     }
   }
 
@@ -78,12 +67,12 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
         type="button"
         className="map-file-button"
         data-emphasized={saveButton.emphasized}
-        aria-label={SAVE_BUTTON_NAMES[saveButton.status]}
+        aria-label={messages.saveButtonName[saveButton.status]}
         disabled={saveButton.disabled}
         onClick={() => void save()}
       >
         {saveButton.status === "saved" && <Icon src={checkIcon} size={14} />}
-        {SAVE_BUTTON_LABELS[saveButton.status]}
+        {messages.saveButtonLabel[saveButton.status]}
       </button>
       <input
         ref={fileInputRef}

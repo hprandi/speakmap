@@ -4,7 +4,7 @@ import type {
   MapLoadedEntry,
   UtteranceLogEntry,
 } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
-import { errorMessage } from "../../messages/ErrorMessage";
+import { messages } from "../../messages/Messages";
 import { useFollowBottom } from "./UseFollowBottom";
 import { UtteranceLogEntryBlock } from "./UtteranceLogEntryBlock";
 
@@ -51,7 +51,7 @@ function ErrorEntryBlock({ entry }: { readonly entry: ErrorEntry }) {
       <header className="utterance-log-entry-header">
         <h3>{entry.id}</h3>
       </header>
-      <p>error: {errorMessage(entry.error)}</p>
+      <p>error: {messages.failure(entry.failure)}</p>
     </article>
   );
 }

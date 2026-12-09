@@ -4,7 +4,7 @@ import { TranscriptionError, type Transcriber } from "../domain/Transcriber";
 import type { GraphStore } from "../editor/GraphStore";
 import { MapFileCodec } from "../editor/MapFileCodec";
 import type { Cycle } from "./Cycle";
-import type { CycleFailure, MapFileFailure } from "./OrchestratorError";
+import type { CycleFailure, MapFileFailure } from "./OrchestratorFailure";
 import type { OrchestratorListener, OrchestratorState } from "./OrchestratorState";
 import type { UtteranceLog } from "./utterance-log/UtteranceLog";
 import type { UtteranceOutcome } from "./utterance-log/UtteranceLogEntry";
@@ -107,7 +107,7 @@ export class Orchestrator {
 
       const applied = this.graphStore.apply(result.operations);
       if (applied.ok) this.finish(cycle, "applied");
-      else this.finish(cycle, "rejected", { code: "rejected", rejection: applied.rejection });
+      else this.finish(cycle, "rejected", { code: "rejected", failure: applied.failure });
     } catch (error) {
       if (cycle === this.cycle) this.fail(cycle, error);
     }
@@ -115,13 +115,13 @@ export class Orchestrator {
 
   loadMap(fileName: string, text: string): void {
     if (this.state.status !== "idle") {
-      this.reportError({ code: "load-while-busy" });
+      this.reportFailure({ code: "load-while-busy" });
       return;
     }
 
     const decoded = this.mapFileCodec.decode(text);
     if (!decoded.ok) {
-      this.reportError({ code: "load-failed", fileName, problem: decoded.problem });
+      this.reportFailure({ code: "load-failed", fileName, failure: decoded.failure });
       return;
     }
 
@@ -130,9 +130,9 @@ export class Orchestrator {
     this.setState({ status: "idle", transcript: this.state.transcript });
   }
 
-  reportError(error: MapFileFailure): void {
-    this.utteranceLog.recordError(error);
-    this.setState({ ...this.state, error });
+  reportFailure(failure: MapFileFailure): void {
+    this.utteranceLog.recordFailure(failure);
+    this.setState({ ...this.state, failure });
   }
 
   cancel(): void {
@@ -150,9 +150,9 @@ export class Orchestrator {
     this.finish(cycle, outcome, failureOf(error));
   }
 
-  private finish(cycle: Cycle, outcome: UtteranceOutcome, reason?: CycleFailure): void {
-    this.utteranceLog.record(cycle, outcome, this.graphStore.getGraph(), reason);
-    this.setState({ status: "idle", transcript: this.state.transcript, error: reason });
+  private finish(cycle: Cycle, outcome: UtteranceOutcome, failure?: CycleFailure): void {
+    this.utteranceLog.record(cycle, outcome, this.graphStore.getGraph(), failure);
+    this.setState({ status: "idle", transcript: this.state.transcript, failure });
   }
 
   private setState(state: OrchestratorState): void {

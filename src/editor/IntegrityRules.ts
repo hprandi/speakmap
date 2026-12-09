@@ -1,7 +1,7 @@
 import type { Graph, GraphNode } from "../domain/Graph";
-import type { MapProblem } from "../domain/MapProblem";
+import type { InvalidMapFailure } from "../domain/InvalidMapFailure";
 
-type IntegrityRule = (graph: Graph) => MapProblem | undefined;
+type IntegrityRule = (graph: Graph) => InvalidMapFailure | undefined;
 
 export class IntegrityRules {
   private readonly rulesInReportOrder: readonly IntegrityRule[] = [
@@ -12,7 +12,7 @@ export class IntegrityRules {
     existingFocus,
   ];
 
-  validate(graph: Graph): MapProblem | undefined {
+  validate(graph: Graph): InvalidMapFailure | undefined {
     for (const rule of this.rulesInReportOrder) {
       const violation = rule(graph);
       if (violation !== undefined) return violation;
@@ -21,17 +21,17 @@ export class IntegrityRules {
   }
 }
 
-function nonEmptyTexts(graph: Graph): MapProblem | undefined {
+function nonEmptyTexts(graph: Graph): InvalidMapFailure | undefined {
   return graph.nodes.some((node) => node.text === "") ? { code: "empty-text" } : undefined;
 }
 
-function existingParents(graph: Graph): MapProblem | undefined {
+function existingParents(graph: Graph): InvalidMapFailure | undefined {
   const ids = new Set(graph.nodes.map((node) => node.id));
   const orphan = graph.nodes.find((node) => node.parentId !== undefined && !ids.has(node.parentId));
   return orphan?.parentId === undefined ? undefined : { code: "missing-node", nodeId: orphan.parentId };
 }
 
-function noNodeUnderItsOwnDescendant(graph: Graph): MapProblem | undefined {
+function noNodeUnderItsOwnDescendant(graph: Graph): InvalidMapFailure | undefined {
   const parentIds = new Map(graph.nodes.map((node) => [node.id, node.parentId]));
   const looping = graph.nodes.find((node) => isUnderItself(node, parentIds));
   return looping === undefined ? undefined : { code: "node-under-own-descendant", nodeId: looping.id };
@@ -48,12 +48,12 @@ function isUnderItself(node: GraphNode, parentIds: ReadonlyMap<number, number | 
   return false;
 }
 
-function singleRoot(graph: Graph): MapProblem | undefined {
+function singleRoot(graph: Graph): InvalidMapFailure | undefined {
   const roots = graph.nodes.filter((node) => node.parentId === undefined);
   return roots.length < 2 ? undefined : { code: "multiple-roots", nodeIds: [roots[0].id, roots[1].id] };
 }
 
-function existingFocus(graph: Graph): MapProblem | undefined {
+function existingFocus(graph: Graph): InvalidMapFailure | undefined {
   const { focusId } = graph;
   if (focusId === undefined || graph.nodes.some((node) => node.id === focusId)) return undefined;
   return { code: "missing-node", nodeId: focusId };

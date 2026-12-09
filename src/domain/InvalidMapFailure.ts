@@ -1,4 +1,4 @@
-export type MapProblem =
+export type InvalidMapFailure =
   | { readonly code: "missing-node"; readonly nodeId: number }
   | { readonly code: "empty-text" }
   | { readonly code: "node-under-own-descendant"; readonly nodeId: number }

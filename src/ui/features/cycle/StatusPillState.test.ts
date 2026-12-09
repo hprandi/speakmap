@@ -75,7 +75,7 @@ describe("toStatusPillState", () => {
       const state = {
         status: "idle",
         transcript: "add desserts",
-        error: { code: "rejected", rejection: { code: "missing-node", nodeId: 9 } },
+        failure: { code: "rejected", failure: { code: "missing-node", nodeId: 9 } },
       } as const;
 
       // when
@@ -84,7 +84,7 @@ describe("toStatusPillState", () => {
       // then
       expect(pillState).toEqual({
         tone: "error",
-        detail: { kind: "error", error: { code: "rejected", rejection: { code: "missing-node", nodeId: 9 } } },
+        detail: { kind: "failure", failure: { code: "rejected", failure: { code: "missing-node", nodeId: 9 } } },
         keyHint: null,
       });
     });

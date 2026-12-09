@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { InterpretationResult } from "../../../domain/Interpreter";
 import type { ErrorKind, UtteranceEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
-import { errorMessage } from "../../messages/ErrorMessage";
+import { messages } from "../../messages/Messages";
 import { FlagErrorDialog } from "./FlagErrorDialog";
 
 type UtteranceLogEntryBlockProps = {
@@ -28,7 +28,7 @@ export function UtteranceLogEntryBlock({ entry, onFlagErrors }: UtteranceLogEntr
           <pre>{interpretationText(entry.interpretation)}</pre>
         </div>
       )}
-      <p>result: {entry.reason === undefined ? entry.outcome : `${entry.outcome}, ${errorMessage(entry.reason)}`}</p>
+      <p>result: {entry.failure === undefined ? entry.outcome : `${entry.outcome}, ${messages.failure(entry.failure)}`}</p>
       {hasFlaggedErrors && (
         <p className="utterance-log-flagged">
           flagged: {entry.flaggedErrors.join(", ")}

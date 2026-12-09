@@ -10,13 +10,14 @@ import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscri
 import { App } from "./ui/app/App";
 import { ApiKeyStorage } from "./ui/features/api-key/ApiKeyStorage";
 import { importApiKeyFromUrl } from "./ui/features/api-key/ImportApiKeyFromUrl";
+import { messages } from "./ui/messages/Messages";
 
 const inviteOutcome = importApiKeyFromUrl({
   url: location.href,
   replaceUrl: (url) => history.replaceState(history.state, "", url),
   apiKeyStorage: new ApiKeyStorage(),
 });
-if (inviteOutcome === "invalid") window.alert("This invite link is invalid.");
+if (inviteOutcome === "invalid") window.alert(messages.invalidInvite);
 
 const transcriber = new WebSpeechTranscriber();
 const graphStore = new GraphStore();

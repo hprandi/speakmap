@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
-import type { MapFileProblem } from "../domain/MapFileProblem";
+import type { ImportMapFailure } from "../domain/ImportMapFailure";
 import { MapFileCodec, type DecodeResult } from "./MapFileCodec";
 
 const codec = new MapFileCodec();
@@ -27,8 +27,8 @@ function fileText(overrides: Record<string, unknown> = {}): string {
   });
 }
 
-function rejectedWith(problem: MapFileProblem): DecodeResult {
-  return { ok: false, problem };
+function rejectedWith(failure: ImportMapFailure): DecodeResult {
+  return { ok: false, failure };
 }
 
 const threeNodes: Graph = {
@@ -217,7 +217,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith({ code: "invalid-history-entry", entry: 2, problem: { code: "multiple-roots", nodeIds: [1, 4] } }));
+      expect(result).toEqual(rejectedWith({ code: "invalid-history-entry", entry: 2, failure: { code: "multiple-roots", nodeIds: [1, 4] } }));
     });
 
     it("when a valid file has more than 10 history entries, then every entry is kept", () => {

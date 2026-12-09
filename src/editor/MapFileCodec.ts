@@ -1,13 +1,13 @@
 import { z } from "zod";
 import type { Graph } from "../domain/Graph";
 import type { MapFile } from "../domain/MapFile";
-import type { MapFileProblem } from "../domain/MapFileProblem";
-import type { MapProblem } from "../domain/MapProblem";
+import type { ImportMapFailure } from "../domain/ImportMapFailure";
+import type { InvalidMapFailure } from "../domain/InvalidMapFailure";
 import { IntegrityRules } from "./IntegrityRules";
 
 export type DecodeResult =
   | { readonly ok: true; readonly graph: Graph; readonly history: readonly Graph[] }
-  | { readonly ok: false; readonly problem: MapFileProblem };
+  | { readonly ok: false; readonly failure: ImportMapFailure };
 
 const FORMAT = "speakmap-map";
 const VERSION = 1;
@@ -56,29 +56,29 @@ export class MapFileCodec {
     if (!parsed.success) return rejected({ code: "wrong-field-types" });
 
     const { map: graph, history } = parsed.data;
-    const mapProblem = this.problemOf(graph);
-    if (mapProblem !== undefined) return rejected(mapProblem);
+    const mapFailure = this.failureOf(graph);
+    if (mapFailure !== undefined) return rejected(mapFailure);
 
     for (const [index, entry] of history.entries()) {
-      const entryProblem = this.problemOf(entry);
-      if (entryProblem !== undefined) {
-        return rejected({ code: "invalid-history-entry", entry: index + 1, problem: entryProblem });
+      const entryFailure = this.failureOf(entry);
+      if (entryFailure !== undefined) {
+        return rejected({ code: "invalid-history-entry", entry: index + 1, failure: entryFailure });
       }
     }
 
     return { ok: true, graph, history };
   }
 
-  private problemOf(graph: Graph): MapProblem | undefined {
+  private failureOf(graph: Graph): InvalidMapFailure | undefined {
     return this.integrityRules.validate(graph) ?? repeatedLabel(graph) ?? nextLabelNotAboveLabels(graph);
   }
 }
 
-function rejected(problem: MapFileProblem): DecodeResult {
-  return { ok: false, problem };
+function rejected(failure: ImportMapFailure): DecodeResult {
+  return { ok: false, failure };
 }
 
-function repeatedLabel(graph: Graph): MapProblem | undefined {
+function repeatedLabel(graph: Graph): InvalidMapFailure | undefined {
   const seen = new Set<number>();
   for (const node of graph.nodes) {
     if (seen.has(node.id)) return { code: "repeated-label", nodeId: node.id };
@@ -87,7 +87,7 @@ function repeatedLabel(graph: Graph): MapProblem | undefined {
   return undefined;
 }
 
-function nextLabelNotAboveLabels(graph: Graph): MapProblem | undefined {
+function nextLabelNotAboveLabels(graph: Graph): InvalidMapFailure | undefined {
   if (graph.nodes.length === 0) return undefined;
   const highest = Math.max(...graph.nodes.map((node) => node.id));
   return graph.nextId > highest ? undefined : { code: "next-label-not-above", nextId: graph.nextId, highest };

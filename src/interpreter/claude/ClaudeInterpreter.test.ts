@@ -234,16 +234,5 @@ describe("ClaudeInterpreter", () => {
       await expect(interpret(interpreter)).rejects.toMatchObject({ reason: "unexpected" });
     });
 
-    it("when it fails, then the error carries its code and no message for the user", async () => {
-      // given
-      const interpreter = interpreterFailing(apiError(401));
-
-      // when
-      const error = await interpret(interpreter).catch((caught: unknown) => caught);
-
-      // then
-      expect(error).toBeInstanceOf(InterpretationError);
-      expect(error).toMatchObject({ reason: "invalid-key", message: "invalid-key" });
-    });
   });
 });

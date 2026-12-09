@@ -93,7 +93,7 @@ describe("GraphStore", () => {
       expect(store.getGraph().nodes).toEqual([{ id: 1, text: "Product" }]);
     });
 
-    it("when the operations are rejected, then the map is unchanged and the rejection is returned", () => {
+    it("when the operations are rejected, then the map is unchanged and the failure is returned", () => {
       // given
       const store = storeWithFiveNodes();
       const before = store.getGraph();
@@ -102,7 +102,7 @@ describe("GraphStore", () => {
       const result = store.apply([add("Discount", 9)]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
+      expect(result).toEqual({ ok: false, failure: { code: "missing-node", nodeId: 9 } });
       expect(store.getGraph()).toBe(before);
     });
 
@@ -164,7 +164,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "nothing-to-undo" } });
+      expect(result).toEqual({ ok: false, failure: { code: "nothing-to-undo" } });
       expect(store.getGraph()).toBe(productOnly);
     });
 
@@ -195,7 +195,7 @@ describe("GraphStore", () => {
       const result = store.apply([add("Discount", 1), undo]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "undo-not-first" } });
+      expect(result).toEqual({ ok: false, failure: { code: "undo-not-first" } });
       expect(store.getGraph()).toBe(before);
     });
 
@@ -207,7 +207,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo, undo]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "undo-not-first" } });
+      expect(result).toEqual({ ok: false, failure: { code: "undo-not-first" } });
     });
 
     it("when there is nothing to undo, then it is rejected and the map is unchanged", () => {
@@ -218,7 +218,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "nothing-to-undo" } });
+      expect(result).toEqual({ ok: false, failure: { code: "nothing-to-undo" } });
       expect(store.getGraph()).toEqual(EMPTY_GRAPH);
     });
 
@@ -230,7 +230,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo, add("Product")]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "nothing-to-undo" } });
+      expect(result).toEqual({ ok: false, failure: { code: "nothing-to-undo" } });
       expect(store.getGraph()).toEqual(EMPTY_GRAPH);
     });
 
@@ -243,7 +243,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo, add("Price", 9)]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
+      expect(result).toEqual({ ok: false, failure: { code: "missing-node", nodeId: 9 } });
       expect(store.getGraph()).toBe(before);
 
       // when
@@ -339,7 +339,7 @@ describe("GraphStore", () => {
       const result = store.apply([undo]);
 
       // then
-      expect(result).toEqual({ ok: false, rejection: { code: "nothing-to-undo" } });
+      expect(result).toEqual({ ok: false, failure: { code: "nothing-to-undo" } });
     });
   });
 
