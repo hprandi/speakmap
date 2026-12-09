@@ -37,6 +37,7 @@
 
 .status-pill-row {
   width: max-content;
+  min-width: calc(var(--size-status-pill-min-width) - var(--status-pill-padding-inline) - 2 * var(--status-pill-border));
   max-width: calc(var(--size-status-pill-max-width) - var(--status-pill-padding-inline) - 2 * var(--status-pill-border));
   flex-shrink: 0;
   display: flex;
@@ -84,6 +85,7 @@
 
 .status-pill-key {
   flex-shrink: 0;
+  margin-left: auto;
   padding: 3px var(--space-2);
   border-radius: var(--radius-key);
   background: var(--color-surface-control);
@@ -94,6 +96,7 @@
 
 .status-pill-cancel {
   flex-shrink: 0;
+  margin-left: auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-key);
