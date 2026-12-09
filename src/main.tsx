@@ -8,6 +8,15 @@ import { ClaudeInterpreter } from "./interpreter/claude/ClaudeInterpreter";
 import { ReactFlowRenderer } from "./renderer/react-flow/ReactFlowRenderer";
 import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscriber";
 import { App } from "./ui/app/App";
+import { ApiKeyStorage } from "./ui/features/api-key/ApiKeyStorage";
+import { importApiKeyFromUrl } from "./ui/features/api-key/ImportApiKeyFromUrl";
+
+importApiKeyFromUrl({
+  url: location.href,
+  replaceUrl: (url) => history.replaceState(history.state, "", url),
+  apiKeyStorage: new ApiKeyStorage(),
+  alert: (message) => window.alert(message),
+});
 
 const transcriber = new WebSpeechTranscriber();
 const graphStore = new GraphStore();
