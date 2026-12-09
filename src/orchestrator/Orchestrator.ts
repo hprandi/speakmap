@@ -105,7 +105,7 @@ export class Orchestrator {
 
       const applied = this.graphStore.apply(result.operations);
       if (applied.ok) this.finish(cycle, "applied");
-      else this.finish(cycle, "rejected", applied.reason);
+      else this.finish(cycle, "rejected", this.errorMessages.ofRejection(applied.rejection));
     } catch (error) {
       if (cycle === this.cycle) this.fail(cycle, error);
     }
@@ -119,7 +119,7 @@ export class Orchestrator {
 
     const decoded = this.mapFileCodec.decode(text);
     if (!decoded.ok) {
-      this.reportError(`Could not load ${fileName}: ${decoded.reason}`);
+      this.reportError(this.errorMessages.ofLoadFailure(fileName, decoded.problem));
       return;
     }
 

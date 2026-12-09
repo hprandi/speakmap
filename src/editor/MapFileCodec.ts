@@ -1,11 +1,13 @@
 import { z } from "zod";
 import type { Graph } from "../domain/Graph";
 import type { MapFile } from "../domain/MapFile";
+import type { MapFileProblem } from "../domain/MapFileProblem";
+import type { MapProblem } from "../domain/MapProblem";
 import { IntegrityRules } from "./IntegrityRules";
 
 export type DecodeResult =
   | { readonly ok: true; readonly graph: Graph; readonly history: readonly Graph[] }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly problem: MapFileProblem };
 
 const FORMAT = "speakmap-map";
 const VERSION = 1;
@@ -42,49 +44,51 @@ export class MapFileCodec {
     try {
       content = JSON.parse(text);
     } catch {
-      return rejected("The file is not valid JSON.");
+      return rejected({ code: "invalid-json" });
     }
 
     const envelope = EnvelopeSchema.safeParse(content);
-    if (!envelope.success) return rejected("The file is not a Speakmap map.");
-    if (envelope.data.version > VERSION) return rejected("The file was saved by a newer version of Speakmap.");
-    if (envelope.data.version !== VERSION) return rejected("The file is not a Speakmap map.");
+    if (!envelope.success) return rejected({ code: "not-a-map-file" });
+    if (envelope.data.version > VERSION) return rejected({ code: "newer-version" });
+    if (envelope.data.version !== VERSION) return rejected({ code: "not-a-map-file" });
 
     const parsed = ContentSchema.safeParse(content);
-    if (!parsed.success) return rejected("The file has fields of the wrong type.");
+    if (!parsed.success) return rejected({ code: "wrong-field-types" });
 
     const { map: graph, history } = parsed.data;
     const mapProblem = this.problemOf(graph);
     if (mapProblem !== undefined) return rejected(mapProblem);
 
-    const brokenEntry = history.findIndex((entry) => this.problemOf(entry) !== undefined);
-    if (brokenEntry !== -1) {
-      return rejected(`History entry ${brokenEntry + 1}: ${this.problemOf(history[brokenEntry])}`);
+    for (const [index, entry] of history.entries()) {
+      const entryProblem = this.problemOf(entry);
+      if (entryProblem !== undefined) {
+        return rejected({ code: "invalid-history-entry", entry: index + 1, problem: entryProblem });
+      }
     }
 
     return { ok: true, graph, history };
   }
 
-  private problemOf(graph: Graph): string | undefined {
+  private problemOf(graph: Graph): MapProblem | undefined {
     return this.integrityRules.validate(graph) ?? repeatedLabel(graph) ?? nextLabelNotAboveLabels(graph);
   }
 }
 
-function rejected(reason: string): DecodeResult {
-  return { ok: false, reason };
+function rejected(problem: MapFileProblem): DecodeResult {
+  return { ok: false, problem };
 }
 
-function repeatedLabel(graph: Graph): string | undefined {
+function repeatedLabel(graph: Graph): MapProblem | undefined {
   const seen = new Set<number>();
   for (const node of graph.nodes) {
-    if (seen.has(node.id)) return `Label ${node.id} is used by more than one node.`;
+    if (seen.has(node.id)) return { code: "repeated-label", nodeId: node.id };
     seen.add(node.id);
   }
   return undefined;
 }
 
-function nextLabelNotAboveLabels(graph: Graph): string | undefined {
+function nextLabelNotAboveLabels(graph: Graph): MapProblem | undefined {
   if (graph.nodes.length === 0) return undefined;
   const highest = Math.max(...graph.nodes.map((node) => node.id));
-  return graph.nextId > highest ? undefined : `The next label ${graph.nextId} is not above the highest label ${highest}.`;
+  return graph.nextId > highest ? undefined : { code: "next-label-not-above", nextId: graph.nextId, highest };
 }

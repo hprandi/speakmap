@@ -1,4 +1,7 @@
 import { InterpretationError, type InterpretationErrorReason } from "../domain/Interpreter";
+import type { MapFileProblem } from "../domain/MapFileProblem";
+import type { MapProblem } from "../domain/MapProblem";
+import type { Rejection } from "../domain/Rejection";
 import { TranscriptionError, type TranscriptionErrorReason } from "../domain/Transcriber";
 
 const TRANSCRIPTION_MESSAGES: Record<TranscriptionErrorReason, string> = {
@@ -29,6 +32,57 @@ export class ErrorMessages {
     if (error instanceof TranscriptionError) return TRANSCRIPTION_MESSAGES[error.reason];
     if (error instanceof InterpretationError) return interpretationMessage(error);
     return UNEXPECTED_ERROR_MESSAGE;
+  }
+
+  ofRejection(rejection: Rejection): string {
+    switch (rejection.code) {
+      case "no-operations":
+        return "There are no operations to apply.";
+      case "undo-not-first":
+        return "Undo must come first.";
+      case "nothing-to-undo":
+        return "There is nothing to undo.";
+      default:
+        return mapProblemMessage(rejection);
+    }
+  }
+
+  ofLoadFailure(fileName: string, problem: MapFileProblem): string {
+    return `Could not load ${fileName}: ${mapFileProblemMessage(problem)}`;
+  }
+}
+
+function mapFileProblemMessage(problem: MapFileProblem): string {
+  switch (problem.code) {
+    case "invalid-json":
+      return "The file is not valid JSON.";
+    case "not-a-map-file":
+      return "The file is not a Speakmap map.";
+    case "newer-version":
+      return "The file was saved by a newer version of Speakmap.";
+    case "wrong-field-types":
+      return "The file has fields of the wrong type.";
+    case "invalid-history-entry":
+      return `History entry ${problem.entry}: ${mapProblemMessage(problem.problem)}`;
+    default:
+      return mapProblemMessage(problem);
+  }
+}
+
+function mapProblemMessage(problem: MapProblem): string {
+  switch (problem.code) {
+    case "missing-node":
+      return `Node ${problem.nodeId} does not exist.`;
+    case "empty-text":
+      return "A node cannot have an empty text.";
+    case "node-under-own-descendant":
+      return `Node ${problem.nodeId} cannot be under its own descendant.`;
+    case "multiple-roots":
+      return `Nodes ${problem.nodeIds[0]} and ${problem.nodeIds[1]} are both roots.`;
+    case "repeated-label":
+      return `Label ${problem.nodeId} is used by more than one node.`;
+    case "next-label-not-above":
+      return `The next label ${problem.nextId} is not above the highest label ${problem.highest}.`;
   }
 }
 

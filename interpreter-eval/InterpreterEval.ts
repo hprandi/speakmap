@@ -205,7 +205,7 @@ function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure):
   const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
   const store = new GraphStore(evalCase.inputGraph, history);
   const applied = store.apply(answer.operations);
-  if (!applied.ok) return unchanged(`Rejected: ${applied.reason}`);
+  if (!applied.ok) return unchanged(`rejected: ${formatCode(applied.rejection)}`);
 
   return { graph: applied.graph, outcome: { kind: "map", graph: applied.graph } };
 }

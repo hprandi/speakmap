@@ -1,5 +1,6 @@
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
+import type { Rejection } from "../domain/Rejection";
 import { OperationApplier, type ApplyResult, type EditOperation } from "./OperationApplier";
 
 export type GraphStoreState = {
@@ -60,7 +61,7 @@ export class GraphStore {
   apply(operations: readonly Operation[]): ApplyResult {
     const startsWithUndo = operations[0]?.type === "undo";
     const rest = startsWithUndo ? operations.slice(1) : operations;
-    if (!rest.every(isEdit)) return this.reject("Undo must come first.");
+    if (!rest.every(isEdit)) return this.reject({ code: "undo-not-first" });
 
     return startsWithUndo ? this.undoThenApply(rest) : this.applyEdits(rest);
   }
@@ -76,7 +77,7 @@ export class GraphStore {
 
   private undoThenApply(edits: readonly EditOperation[]): ApplyResult {
     const restored = this.history.at(-1);
-    if (restored === undefined) return this.reject("There is nothing to undo.");
+    if (restored === undefined) return this.reject({ code: "nothing-to-undo" });
 
     if (edits.length === 0) {
       this.history.pop();
@@ -101,8 +102,8 @@ export class GraphStore {
     for (const listener of this.listeners) listener(this.state);
   }
 
-  private reject(reason: string): ApplyResult {
-    return { ok: false, reason };
+  private reject(rejection: Rejection): ApplyResult {
+    return { ok: false, rejection };
   }
 }
 

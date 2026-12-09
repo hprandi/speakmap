@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
+import type { MapFileProblem } from "../domain/MapFileProblem";
 import { MapFileCodec, type DecodeResult } from "./MapFileCodec";
 
 const codec = new MapFileCodec();
@@ -26,8 +27,8 @@ function fileText(overrides: Record<string, unknown> = {}): string {
   });
 }
 
-function rejectedWith(reason: string): DecodeResult {
-  return { ok: false, reason };
+function rejectedWith(problem: MapFileProblem): DecodeResult {
+  return { ok: false, problem };
 }
 
 const threeNodes: Graph = {
@@ -99,7 +100,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode("not json {");
 
       // then
-      expect(result).toEqual(rejectedWith("The file is not valid JSON."));
+      expect(result).toEqual(rejectedWith({ code: "invalid-json" }));
     });
 
     it("when the file has another format, then it is rejected", () => {
@@ -110,7 +111,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The file is not a Speakmap map."));
+      expect(result).toEqual(rejectedWith({ code: "not-a-map-file" }));
     });
 
     it("when the file is of a newer version, then it is rejected", () => {
@@ -121,7 +122,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The file was saved by a newer version of Speakmap."));
+      expect(result).toEqual(rejectedWith({ code: "newer-version" }));
     });
 
     it("when a node text is not a string, then it is rejected", () => {
@@ -132,7 +133,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The file has fields of the wrong type."));
+      expect(result).toEqual(rejectedWith({ code: "wrong-field-types" }));
     });
 
     it("when a label is not a positive integer, then it is rejected", () => {
@@ -143,7 +144,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The file has fields of the wrong type."));
+      expect(result).toEqual(rejectedWith({ code: "wrong-field-types" }));
     });
 
     it("when the history is not a list, then it is rejected", () => {
@@ -154,7 +155,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The file has fields of the wrong type."));
+      expect(result).toEqual(rejectedWith({ code: "wrong-field-types" }));
     });
 
     it("when the map has a node under a missing parent, then it is rejected", () => {
@@ -167,7 +168,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("Node 9 does not exist."));
+      expect(result).toEqual(rejectedWith({ code: "missing-node", nodeId: 9 }));
     });
 
     it("when the map repeats a label, then it is rejected", () => {
@@ -187,7 +188,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("Label 3 is used by more than one node."));
+      expect(result).toEqual(rejectedWith({ code: "repeated-label", nodeId: 3 }));
     });
 
     it("when the next label is not above every label, then it is rejected", () => {
@@ -198,7 +199,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("The next label 4 is not above the highest label 5."));
+      expect(result).toEqual(rejectedWith({ code: "next-label-not-above", nextId: 4, highest: 5 }));
     });
 
     it("when a history entry breaks a rule, then it is rejected naming the entry", () => {
@@ -216,7 +217,7 @@ describe("MapFileCodec", () => {
       const result = codec.decode(text);
 
       // then
-      expect(result).toEqual(rejectedWith("History entry 2: Nodes 1 and 4 are both roots."));
+      expect(result).toEqual(rejectedWith({ code: "invalid-history-entry", entry: 2, problem: { code: "multiple-roots", nodeIds: [1, 4] } }));
     });
 
     it("when a valid file has more than 10 history entries, then every entry is kept", () => {

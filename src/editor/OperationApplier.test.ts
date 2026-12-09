@@ -25,7 +25,7 @@ function focus(id: number): EditOperation {
 }
 
 function applied(result: ApplyResult): Graph {
-  if (!result.ok) throw new Error(`expected success, got: ${result.reason}`);
+  if (!result.ok) throw new Error(`expected success, got: ${JSON.stringify(result.rejection)}`);
   return result.graph;
 }
 
@@ -258,7 +258,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [deleteNode(9)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when moving a node that does not exist, then it is rejected", () => {
@@ -269,7 +269,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [move(9, 1)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when renaming a node that does not exist, then it is rejected", () => {
@@ -280,7 +280,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [rename(9, "Customers")]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when focusing a node that does not exist, then it is rejected", () => {
@@ -291,7 +291,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [focus(9)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when deleting a node removed earlier in the utterance, then it is rejected", () => {
@@ -302,7 +302,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [deleteNode(2), deleteNode(4)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 4 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 4 } });
     });
 
     it("when renaming a node removed earlier in the utterance, then it is rejected", () => {
@@ -313,7 +313,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [deleteNode(2), rename(4, "Monthly plan")]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 4 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 4 } });
     });
   });
 
@@ -352,7 +352,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [move(3)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Nodes 1 and 3 are both roots." });
+      expect(result).toEqual({ ok: false, rejection: { code: "multiple-roots", nodeIds: [1, 3] } });
     });
 
     it("when a node is moved under its own descendant, then it is rejected", () => {
@@ -363,7 +363,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [move(2, 6)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 2 cannot be under its own descendant." });
+      expect(result).toEqual({ ok: false, rejection: { code: "node-under-own-descendant", nodeId: 2 } });
     });
 
     it("when a node is moved under itself, then it is rejected", () => {
@@ -374,7 +374,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [move(5, 5)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 5 cannot be under its own descendant." });
+      expect(result).toEqual({ ok: false, rejection: { code: "node-under-own-descendant", nodeId: 5 } });
     });
 
     it("when a node is renamed to an empty text, then it is rejected", () => {
@@ -385,7 +385,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [rename(3, "  ")]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "A node cannot have an empty text." });
+      expect(result).toEqual({ ok: false, rejection: { code: "empty-text" } });
     });
 
     it("when the focus is set to a node deleted later in the utterance, then it is rejected", () => {
@@ -396,7 +396,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [focus(4), deleteNode(4)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 4 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 4 } });
     });
   });
 
@@ -416,7 +416,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [move(2, 5)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 2 cannot be under its own descendant." });
+      expect(result).toEqual({ ok: false, rejection: { code: "node-under-own-descendant", nodeId: 2 } });
     });
 
     it("when a node has an empty text and a missing parent, then the empty text is reported", () => {
@@ -427,7 +427,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("", 9)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "A node cannot have an empty text." });
+      expect(result).toEqual({ ok: false, rejection: { code: "empty-text" } });
     });
   });
 
@@ -454,7 +454,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("Audience")]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Nodes 1 and 4 are both roots." });
+      expect(result).toEqual({ ok: false, rejection: { code: "multiple-roots", nodeIds: [1, 4] } });
     });
 
     it("when adding two nodes without a parent to an empty map, then it is rejected as two roots", () => {
@@ -465,7 +465,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("Product"), add("Pricing")]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Nodes 1 and 2 are both roots." });
+      expect(result).toEqual({ ok: false, rejection: { code: "multiple-roots", nodeIds: [1, 2] } });
     });
   });
 
@@ -538,7 +538,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("D", 9)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when a parent is given on an empty map, then it is rejected", () => {
@@ -549,7 +549,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("D", 1)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 1 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 1 } });
     });
 
     it("when the text is empty, then it is rejected", () => {
@@ -560,7 +560,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("", 1)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "A node cannot have an empty text." });
+      expect(result).toEqual({ ok: false, rejection: { code: "empty-text" } });
     });
 
     it("when the text is blank, then it is rejected", () => {
@@ -571,7 +571,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("   ", 1)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "A node cannot have an empty text." });
+      expect(result).toEqual({ ok: false, rejection: { code: "empty-text" } });
     });
 
     it("when one operation is invalid, then none is applied", () => {
@@ -582,7 +582,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, [add("D", 1), deleteNode(9)]);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "Node 9 does not exist." });
+      expect(result).toEqual({ ok: false, rejection: { code: "missing-node", nodeId: 9 } });
     });
 
     it("when every operation is valid, then all are applied together", () => {
@@ -607,7 +607,7 @@ describe("OperationApplier", () => {
       const result = applier.apply(graph, []);
 
       // then
-      expect(result).toEqual({ ok: false, reason: "There are no operations to apply." });
+      expect(result).toEqual({ ok: false, rejection: { code: "no-operations" } });
     });
 
     it("when applying or rejecting, then the input map is unchanged", () => {
