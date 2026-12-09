@@ -5,7 +5,7 @@ import "./ui/theme/Tokens.css";
 import "./ui/theme/Base.css";
 import { GraphStore } from "./editor/GraphStore";
 import { ClaudeInterpreter } from "./interpreter/claude/ClaudeInterpreter";
-import { MermaidRenderer } from "./renderer/mermaid/MermaidRenderer";
+import { ReactFlowRenderer } from "./renderer/react-flow/ReactFlowRenderer";
 import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscriber";
 import { App } from "./ui/app/App";
 
@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
       transcriber={transcriber}
       graphStore={graphStore}
       createInterpreter={createInterpreter}
-      Renderer={MermaidRenderer}
+      Renderer={ReactFlowRenderer}
     />
   </StrictMode>,
 );
