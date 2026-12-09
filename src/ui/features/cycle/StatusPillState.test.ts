@@ -11,7 +11,7 @@ describe("toStatusPillState", () => {
       const pillState = toStatusPillState(state);
 
       // then
-      expect(pillState).toEqual({ tone: "idle", label: "Ready", detail: "Hold", keyHint: "Space" });
+      expect(pillState).toEqual({ tone: "idle", label: "Ready", detail: { kind: "hint" }, keyHint: "Space" });
     });
 
     it("when the speech is being transcribed, then it shows Transcribing with the Esc hint", () => {
@@ -22,7 +22,7 @@ describe("toStatusPillState", () => {
       const pillState = toStatusPillState(state);
 
       // then
-      expect(pillState).toEqual({ tone: "transcribing", label: "Transcribing", detail: "", keyHint: "Esc" });
+      expect(pillState).toEqual({ tone: "transcribing", label: "Transcribing", detail: { kind: "none" }, keyHint: "Esc" });
     });
   });
 
@@ -38,7 +38,7 @@ describe("toStatusPillState", () => {
       expect(pillState).toEqual({
         tone: "mapping",
         label: "Mapping",
-        detail: "add fado dinner under food",
+        detail: { kind: "transcript", text: "add fado dinner under food" },
         keyHint: "Esc",
       });
     });
@@ -54,7 +54,7 @@ describe("toStatusPillState", () => {
       expect(pillState).toEqual({
         tone: "idle",
         label: "Ready",
-        detail: "add fado dinner under food",
+        detail: { kind: "transcript", text: "add fado dinner under food" },
         keyHint: "Space",
       });
     });
@@ -67,17 +67,17 @@ describe("toStatusPillState", () => {
       const pillState = toStatusPillState(state);
 
       // then
-      expect(pillState).toEqual({ tone: "listening", label: "Listening", detail: "", keyHint: "Esc" });
+      expect(pillState).toEqual({ tone: "listening", label: "Listening", detail: { kind: "none" }, keyHint: "Esc" });
     });
   });
 
   describe("Errors leave the map unchanged and the app usable", () => {
-    it("when the cycle ended with an error, then it shows the message without a label or key hint", () => {
+    it("when the cycle ended with an error, then it shows the error without a label or key hint", () => {
       // given
       const state = {
         status: "idle",
         transcript: "add desserts",
-        errorMessage: "Nothing to change: there is no node called “Desserts”.",
+        error: { code: "rejected", rejection: { code: "missing-node", nodeId: 9 } },
       } as const;
 
       // when
@@ -87,7 +87,7 @@ describe("toStatusPillState", () => {
       expect(pillState).toEqual({
         tone: "error",
         label: "",
-        detail: "Nothing to change: there is no node called “Desserts”.",
+        detail: { kind: "error", error: { code: "rejected", rejection: { code: "missing-node", nodeId: 9 } } },
         keyHint: null,
       });
     });

@@ -55,9 +55,21 @@ console.log(`Wrote ${cases.length} draft cases to ${outputPath}`);
 for (const line of left) console.log(`Left out ${line}`);
 
 function noteFor(entry, interpretationFlagged) {
-  const parts = [`Recorded: ${entry.outcome}${entry.reason ? ` (${entry.reason})` : ""}.`];
+  const parts = [`Recorded: ${entry.outcome}${entry.reason ? ` (${reasonText(entry.reason)})` : ""}.`];
   if (entry.flaggedErrors.length > 0) parts.push(`Flagged: ${entry.flaggedErrors.join(", ")}.`);
   if (interpretationFlagged) parts.push("Expected map still to be drafted from the error note.");
   if (entry.errorNote.trim()) parts.push(entry.errorNote.trim());
   return parts.join(" ");
+}
+
+/** Logs saved before reasons became codes hold the reason as text. */
+function reasonText(reason) {
+  if (typeof reason === "string") return reason;
+  return formatCode(reason.code === "rejected" ? reason.rejection : reason);
+}
+
+/** Same format as the interpreter eval's formatCode. */
+function formatCode({ code, ...data }) {
+  const values = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined));
+  return Object.keys(values).length === 0 ? code : `${code} ${JSON.stringify(values)}`;
 }

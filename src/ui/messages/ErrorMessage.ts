@@ -1,8 +1,9 @@
-import { InterpretationError, type InterpretationErrorReason } from "../domain/Interpreter";
-import type { MapFileProblem } from "../domain/MapFileProblem";
-import type { MapProblem } from "../domain/MapProblem";
-import type { Rejection } from "../domain/Rejection";
-import { TranscriptionError, type TranscriptionErrorReason } from "../domain/Transcriber";
+import type { InterpretationErrorReason } from "../../domain/Interpreter";
+import type { MapFileProblem } from "../../domain/MapFileProblem";
+import type { MapProblem } from "../../domain/MapProblem";
+import type { Rejection } from "../../domain/Rejection";
+import type { TranscriptionErrorReason } from "../../domain/Transcriber";
+import type { OrchestratorError } from "../../orchestrator/OrchestratorError";
 
 const TRANSCRIPTION_MESSAGES: Record<TranscriptionErrorReason, string> = {
   unsupported: "This browser cannot transcribe speech. Use Chrome, Edge or Safari.",
@@ -24,31 +25,39 @@ const INTERPRETATION_MESSAGES: Record<Exclude<InterpretationErrorReason, "api-er
   unexpected: "The interpretation failed unexpectedly. Please try again.",
 };
 
-const UNEXPECTED_ERROR_MESSAGE = "Something went wrong. Please try again.";
-
-/** Turns any failure of a cycle into the message shown to the user. */
-export class ErrorMessages {
-  of(error: unknown): string {
-    if (error instanceof TranscriptionError) return TRANSCRIPTION_MESSAGES[error.reason];
-    if (error instanceof InterpretationError) return interpretationMessage(error);
-    return UNEXPECTED_ERROR_MESSAGE;
+export function errorMessage(error: OrchestratorError): string {
+  switch (error.code) {
+    case "transcription-failed":
+      return TRANSCRIPTION_MESSAGES[error.reason];
+    case "interpretation-failed":
+      return error.reason === "api-error"
+        ? `The Anthropic API returned an error (${error.status ?? "unknown"}). Please try again.`
+        : INTERPRETATION_MESSAGES[error.reason];
+    case "interpretation-returned-error":
+      return error.message;
+    case "rejected":
+      return rejectionMessage(error.rejection);
+    case "unexpected":
+      return "Something went wrong. Please try again.";
+    case "load-failed":
+      return `Could not load ${error.fileName}: ${mapFileProblemMessage(error.problem)}`;
+    case "load-while-busy":
+      return "A map cannot be loaded while an utterance is in progress.";
+    case "save-failed":
+      return `Could not save the map: ${error.detail}`;
   }
+}
 
-  ofRejection(rejection: Rejection): string {
-    switch (rejection.code) {
-      case "no-operations":
-        return "There are no operations to apply.";
-      case "undo-not-first":
-        return "Undo must come first.";
-      case "nothing-to-undo":
-        return "There is nothing to undo.";
-      default:
-        return mapProblemMessage(rejection);
-    }
-  }
-
-  ofLoadFailure(fileName: string, problem: MapFileProblem): string {
-    return `Could not load ${fileName}: ${mapFileProblemMessage(problem)}`;
+function rejectionMessage(rejection: Rejection): string {
+  switch (rejection.code) {
+    case "no-operations":
+      return "There are no operations to apply.";
+    case "undo-not-first":
+      return "Undo must come first.";
+    case "nothing-to-undo":
+      return "There is nothing to undo.";
+    default:
+      return mapProblemMessage(rejection);
   }
 }
 
@@ -84,9 +93,4 @@ function mapProblemMessage(problem: MapProblem): string {
     case "next-label-not-above":
       return `The next label ${problem.nextId} is not above the highest label ${problem.highest}.`;
   }
-}
-
-function interpretationMessage({ reason, status }: InterpretationError): string {
-  if (reason === "api-error") return `The Anthropic API returned an error (${status ?? "unknown"}). Please try again.`;
-  return INTERPRETATION_MESSAGES[reason];
 }

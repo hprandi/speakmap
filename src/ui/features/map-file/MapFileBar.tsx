@@ -36,7 +36,7 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
       const outcome = await saveJsonFile(defaultMapFileName(savedAt), json);
       if (outcome === "saved") graphStore.markSaved(savedGraph);
     } catch (error) {
-      orchestrator.reportError(`Could not save the map: ${messageOf(error)}`);
+      orchestrator.reportError({ code: "save-failed", detail: messageOf(error) });
     }
   }
 

@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 import errorIcon from "../../assets/icons/error.svg";
 import { Icon } from "../../components/Icon";
-import type { StatusPillTone } from "./StatusPillState";
+import { errorMessage } from "../../messages/ErrorMessage";
+import type { StatusPillDetail, StatusPillTone } from "./StatusPillState";
 import { useStatusPillState } from "./UseStatusPillState";
 import "./StatusPill.css";
 
@@ -11,7 +12,8 @@ type StatusPillProps = {
 };
 
 export function StatusPill({ orchestrator }: StatusPillProps) {
-  const { tone, label, detail, keyHint } = useStatusPillState(orchestrator);
+  const { tone, label, detail: detailState, keyHint } = useStatusPillState(orchestrator);
+  const detail = detailText(detailState);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number>();
 
@@ -38,6 +40,19 @@ export function StatusPill({ orchestrator }: StatusPillProps) {
       </div>
     </div>
   );
+}
+
+function detailText(detail: StatusPillDetail): string {
+  switch (detail.kind) {
+    case "none":
+      return "";
+    case "hint":
+      return "Hold";
+    case "transcript":
+      return detail.text;
+    case "error":
+      return errorMessage(detail.error);
+  }
 }
 
 function rowWidthStyle(rowWidth: number | undefined): CSSProperties | undefined {

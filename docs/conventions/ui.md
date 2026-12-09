@@ -1,7 +1,7 @@
 # UI
 
 - UI code lives in `src/ui`: `app/` composes the screen, `features/` holds one folder per screen feature (`features/api-key/`).
-- Shared UI code goes to `src/ui/components/`, `src/ui/hooks/` or `src/ui/browser-apis/` (adapters for browser APIs, such as saving a file), created only when something is shared.
+- Shared UI code goes to `src/ui/components/`, `src/ui/hooks/`, `src/ui/browser-apis/` (adapters for browser APIs, such as saving a file) or `src/ui/messages/` (the text shown for codes from the layers below the UI), created only when something is shared.
 - Global styles live in `src/ui/theme/`: the CSS variables derived from the design tokens, the font declarations and the page basics. Feature styles use only those variables.
 - Static files, such as fonts and images, live in `src/ui/assets/`.
 - A feature never imports another feature; `app/` composes them.
