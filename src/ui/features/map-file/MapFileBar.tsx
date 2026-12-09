@@ -2,12 +2,15 @@ import { useRef, useState, type ChangeEvent } from "react";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { MapFileCodec } from "../../../editor/MapFileCodec";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
+import checkIcon from "../../assets/icons/check.svg";
 import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
+import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
 import { ReplaceMapDialog } from "./ReplaceMapDialog";
+import { saveButtonState } from "./SaveButtonState";
 import { useLeavePageWarning } from "./UseLeavePageWarning";
 
 const codec = new MapFileCodec();
@@ -20,6 +23,7 @@ type MapFileBarProps = {
 export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
   const { graph, hasUnsavedChanges } = useGraphStoreState(graphStore);
   const { status } = useOrchestratorState(orchestrator);
+  const saveButton = saveButtonState({ isMapEmpty: graph.nodes.length === 0, hasUnsavedChanges });
   const [confirmingReplace, setConfirmingReplace] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   useLeavePageWarning(hasUnsavedChanges);
@@ -55,13 +59,20 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
 
   return (
     <section className="map-file-bar" aria-label="Map file">
-      <button type="button" disabled={graph.nodes.length === 0} onClick={() => void save()}>
-        Save map
+      <button type="button" className="map-file-button" aria-label="Load map" disabled={status !== "idle"} onClick={load}>
+        Load
       </button>
-      <button type="button" disabled={status !== "idle"} onClick={load}>
-        Load map
+      <button
+        type="button"
+        className="map-file-button"
+        data-emphasized={saveButton.emphasized}
+        aria-label={saveButton.accessibleName}
+        disabled={saveButton.disabled}
+        onClick={() => void save()}
+      >
+        {saveButton.label === "Saved" && <Icon src={checkIcon} size={14} />}
+        {saveButton.label}
       </button>
-      {hasUnsavedChanges && <span className="map-file-unsaved">Unsaved changes</span>}
       <input
         ref={fileInputRef}
         className="map-file-input"

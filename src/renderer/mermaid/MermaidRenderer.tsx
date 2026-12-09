@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import type { RendererProps } from "../../domain/RendererProps";
 import { MermaidDefinitionBuilder } from "./MermaidDefinitionBuilder";
 
-mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: prefersDark ? "dark" : "default" });
 
 const builder = new MermaidDefinitionBuilder();
 let renderCount = 0;

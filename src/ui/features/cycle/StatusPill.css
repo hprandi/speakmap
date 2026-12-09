@@ -1,0 +1,203 @@
+.status-pill {
+  --status-pill-padding-inline: 30px;
+  --status-pill-border: 1px;
+
+  box-sizing: border-box;
+  width: calc(var(--status-pill-row-width, var(--size-status-pill-min-width)) + var(--status-pill-padding-inline) + 2 * var(--status-pill-border));
+  min-width: var(--size-status-pill-min-width);
+  max-width: min(var(--size-status-pill-max-width), 100%);
+  min-height: var(--size-status-pill-height);
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 10px 16px;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  border: var(--status-pill-border) solid var(--color-border-default);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-floating), 0 0 0 0 transparent;
+  transition:
+    width var(--motion-duration-resize) var(--motion-easing-standard),
+    border-color var(--motion-duration-highlight),
+    box-shadow var(--motion-duration-highlight);
+}
+
+.status-pill[data-tone="listening"] {
+  border-color: var(--color-voice-default);
+  box-shadow: var(--shadow-floating), 0 0 0 5px var(--color-voice-halo);
+}
+
+.status-pill[data-tone="mapping"] {
+  border-color: var(--color-intelligence-default);
+}
+
+.status-pill[data-tone="error"] {
+  border-color: var(--color-error-default);
+  box-shadow: var(--shadow-floating), 0 0 0 5px var(--color-error-halo);
+}
+
+.status-pill-row {
+  width: max-content;
+  min-width: calc(var(--size-status-pill-min-width) - var(--status-pill-padding-inline) - 2 * var(--status-pill-border));
+  max-width: calc(var(--size-status-pill-max-width) - var(--status-pill-padding-inline) - 2 * var(--status-pill-border));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.status-pill-indicator {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-pill-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  animation: status-pill-in var(--motion-duration-content) var(--motion-easing-standard);
+}
+
+.status-pill-label {
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.status-pill-detail {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: var(--font-line-height-tight);
+  color: var(--color-text-secondary);
+}
+
+.status-pill[data-tone="error"] .status-pill-detail {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.status-pill-key {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-key);
+  background: var(--color-surface-control);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.status-pill-cancel {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: transparent;
+}
+
+.status-pill-cancel:hover .status-pill-key {
+  color: var(--color-text-secondary);
+}
+
+.status-pill-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-text-secondary);
+  opacity: 0.6;
+}
+
+.status-pill-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.status-pill-wave > span {
+  width: 3px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--color-voice-default);
+  animation: status-pill-wave 0.9s ease-in-out infinite;
+}
+
+.status-pill-wave > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.status-pill-wave > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.status-pill-wave > span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.status-pill-wave > span:nth-child(5) {
+  animation-delay: 0.6s;
+}
+
+.status-pill-pulse {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.status-pill-pulse > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-voice-default);
+  animation: status-pill-pulse 1.2s ease-in-out infinite;
+}
+
+.status-pill[data-tone="mapping"] .status-pill-pulse > span {
+  background: var(--color-intelligence-default);
+}
+
+.status-pill-pulse > span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.status-pill-pulse > span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.status-pill-error-icon {
+  color: var(--color-error-default);
+}
+
+@keyframes status-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes status-pill-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes status-pill-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}

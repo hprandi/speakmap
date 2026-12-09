@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { UtteranceLog } from "../../../orchestrator/utterance-log/UtteranceLog";
+import logIcon from "../../assets/icons/log.svg";
 import { downloadJsonFile } from "../../browser-apis/DownloadJsonFile";
+import { Icon } from "../../components/Icon";
 import { useUtteranceLog } from "./UseUtteranceLog";
 import { UtteranceLogEntryList } from "./UtteranceLogEntryList";
 import "./UtteranceLogPanel.css";
@@ -27,22 +30,26 @@ export function UtteranceLogPanel({ utteranceLog }: UtteranceLogPanelProps) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ≡
+        <Icon src={logIcon} size={16} />
       </button>
-      {open && (
-        <aside className="utterance-log" aria-label="Utterance log">
-          <header className="utterance-log-header">
-            <h2>Utterance log</h2>
-            <button type="button" onClick={save}>
-              Save
-            </button>
-          </header>
-          <UtteranceLogEntryList
-            entries={entries}
-            onFlagErrors={(id, flaggedErrors, errorNote) => utteranceLog.flagErrors(id, flaggedErrors, errorNote)}
-          />
-        </aside>
-      )}
+      {open &&
+        createPortal(
+          <aside className="utterance-log" aria-label="Utterance log">
+            <header className="utterance-log-header">
+              <h2>Utterance log</h2>
+              <button type="button" className="utterance-log-save" onClick={save}>
+                Save
+              </button>
+            </header>
+            <UtteranceLogEntryList
+              entries={entries}
+              onFlagErrors={(id, flaggedErrors, errorNote) =>
+                utteranceLog.flagErrors(id, flaggedErrors, errorNote)
+              }
+            />
+          </aside>,
+          document.body,
+        )}
     </>
   );
 }
