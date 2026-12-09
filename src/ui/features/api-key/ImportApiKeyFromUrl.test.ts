@@ -31,46 +31,45 @@ describe("importApiKeyFromUrl", () => {
   describe("API key from an invite link", () => {
     it("when the app opens with a valid invite, then the key is saved", () => {
       // given
-      const url = "https://speakmap.app/#invite=c2stYW50LWFwaTAzLUVYRU1QTE8";
+      const url = "https://speakmap.app/#invite=dGVzdC1rZXk";
 
       // when
       const result = openApp(url);
 
       // then
-      expect(result.savedKey).toBe("sk-ant-api03-EXEMPLO");
+      expect(result.savedKey).toBe("test-key");
       expect(result.alerts).toEqual([]);
     });
 
     it("when the app opens with a valid invite, then it replaces the saved key", () => {
       // given
-      const url = "https://speakmap.app/#invite=c2stYW50LWFwaTAzLU9VVFJB";
+      const url = "https://speakmap.app/#invite=b3RoZXIta2V5";
 
       // when
-      const result = openApp(url, "sk-ant-api03-EXEMPLO");
+      const result = openApp(url, "test-key");
 
       // then
-      expect(result.savedKey).toBe("sk-ant-api03-OUTRA");
+      expect(result.savedKey).toBe("other-key");
     });
 
     it.each([
       ["empty", ""],
       ["not base64url", "!!!"],
-      ["not an Anthropic key", "aGVsbG8"],
     ])("when the app opens with an invite that is %s, then an alert says it is invalid and the saved key stays", (_case, invite) => {
       // given
       const url = `https://speakmap.app/#invite=${invite}`;
 
       // when
-      const result = openApp(url, "sk-ant-api03-EXEMPLO");
+      const result = openApp(url, "test-key");
 
       // then
       expect(result.alerts).toEqual(["This invite link is invalid."]);
-      expect(result.savedKey).toBe("sk-ant-api03-EXEMPLO");
+      expect(result.savedKey).toBe("test-key");
     });
 
     it("when the app opens with a valid invite, then the address loses its fragment", () => {
       // given
-      const url = "http://localhost:5173/?lang=pt#invite=c2stYW50LWFwaTAzLUVYRU1QTE8";
+      const url = "http://localhost:5173/?lang=pt#invite=dGVzdC1rZXk";
 
       // when
       const result = openApp(url);
@@ -81,7 +80,7 @@ describe("importApiKeyFromUrl", () => {
 
     it("when the app opens with an invalid invite, then the address loses its fragment", () => {
       // given
-      const url = "https://speakmap.app/#invite=aGVsbG8";
+      const url = "https://speakmap.app/#invite=!!!";
 
       // when
       const result = openApp(url);
@@ -95,10 +94,10 @@ describe("importApiKeyFromUrl", () => {
       const url = "https://speakmap.app/#other=1";
 
       // when
-      const result = openApp(url, "sk-ant-api03-EXEMPLO");
+      const result = openApp(url, "test-key");
 
       // then
-      expect(result.savedKey).toBe("sk-ant-api03-EXEMPLO");
+      expect(result.savedKey).toBe("test-key");
       expect(result.replacedUrls).toEqual([]);
       expect(result.alerts).toEqual([]);
     });

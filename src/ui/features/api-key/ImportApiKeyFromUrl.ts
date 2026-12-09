@@ -1,7 +1,6 @@
 import type { ApiKeyStorage } from "./ApiKeyStorage";
 
 const INVITE_PARAMETER = "invite";
-const ANTHROPIC_KEY_PREFIX = "sk-ant-";
 const INVALID_INVITE_MESSAGE = "This invite link is invalid.";
 
 export type ImportApiKeyFromUrlDependencies = {
@@ -17,7 +16,7 @@ export function importApiKeyFromUrl({ url, replaceUrl, apiKeyStorage, alert }: I
   if (invite === null) return;
 
   const apiKey = decodeBase64Url(invite);
-  if (apiKey?.startsWith(ANTHROPIC_KEY_PREFIX)) {
+  if (apiKey) {
     apiKeyStorage.set(apiKey);
   } else {
     alert(INVALID_INVITE_MESSAGE);
