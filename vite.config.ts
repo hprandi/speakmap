@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// Mermaid writes inline styles into its SVG, hence 'unsafe-inline' for styles only.
+// React Flow positions nodes, edges and the viewport with inline styles, hence 'unsafe-inline' for styles only.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
