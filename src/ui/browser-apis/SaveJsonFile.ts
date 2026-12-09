@@ -31,7 +31,7 @@ export async function saveJsonFile(defaultName: string, json: string): Promise<S
   try {
     handle = await browserWindow.showSaveFilePicker({
       suggestedName: defaultName,
-      types: [{ description: "JSON file", accept: { "application/json": [".json"] } }],
+      types: [{ description: "JSON", accept: { "application/json": [".json"] } }],
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
