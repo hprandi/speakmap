@@ -23,7 +23,7 @@ Open the local URL shown in your terminal (usually `http://localhost:5173`).
 
 ## Browser support
 
-Speakmap currently uses the Web Speech API for voice recognition. Only Chrome is supported.
+Speakmap currently uses the Web Speech API for voice recognition. Chrome and Safari are supported.
 
 ## Bring your own key
 Bring your own Anthropic API key to get started.
