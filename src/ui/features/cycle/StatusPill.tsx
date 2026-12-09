@@ -3,16 +3,30 @@ import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 import errorIcon from "../../assets/icons/error.svg";
 import { Icon } from "../../components/Icon";
 import { errorMessage } from "../../messages/ErrorMessage";
-import type { StatusPillDetail, StatusPillTone } from "./StatusPillState";
+import type { StatusPillDetail, StatusPillKeyHint, StatusPillTone } from "./StatusPillState";
 import { useStatusPillState } from "./UseStatusPillState";
 import "./StatusPill.css";
+
+const TONE_LABELS: Record<StatusPillTone, string> = {
+  idle: "Ready",
+  listening: "Listening",
+  transcribing: "Transcribing",
+  mapping: "Mapping",
+  error: "",
+};
+
+const KEY_LABELS: Record<StatusPillKeyHint, string> = {
+  space: "Space",
+  escape: "Esc",
+};
 
 type StatusPillProps = {
   readonly orchestrator: Orchestrator;
 };
 
 export function StatusPill({ orchestrator }: StatusPillProps) {
-  const { tone, label, detail: detailState, keyHint } = useStatusPillState(orchestrator);
+  const { tone, detail: detailState, keyHint } = useStatusPillState(orchestrator);
+  const label = TONE_LABELS[tone];
   const detail = detailText(detailState);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number>();
@@ -31,10 +45,15 @@ export function StatusPill({ orchestrator }: StatusPillProps) {
           {label !== "" && <span className="status-pill-label">{label}</span>}
           {detail !== "" && <span className="status-pill-detail">{detail}</span>}
         </div>
-        {keyHint === "Space" && <kbd className="status-pill-key">Space</kbd>}
-        {keyHint === "Esc" && (
-          <button type="button" className="status-pill-cancel" aria-label="Cancel (Esc)" onClick={() => orchestrator.cancel()}>
-            <kbd className="status-pill-key">Esc</kbd>
+        {keyHint === "space" && <kbd className="status-pill-key">{KEY_LABELS.space}</kbd>}
+        {keyHint === "escape" && (
+          <button
+            type="button"
+            className="status-pill-cancel"
+            aria-label={`Cancel (${KEY_LABELS.escape})`}
+            onClick={() => orchestrator.cancel()}
+          >
+            <kbd className="status-pill-key">{KEY_LABELS.escape}</kbd>
           </button>
         )}
       </div>

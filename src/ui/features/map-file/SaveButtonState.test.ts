@@ -3,7 +3,7 @@ import { saveButtonState } from "./SaveButtonState";
 
 describe("saveButtonState", () => {
   describe("Unsaved changes are tracked", () => {
-    it("when the map has unsaved changes, then the button reads Save and is emphasized", () => {
+    it("when the map has unsaved changes, then the button is unsaved and emphasized", () => {
       // given
       const input = { isMapEmpty: false, hasUnsavedChanges: true };
 
@@ -11,15 +11,10 @@ describe("saveButtonState", () => {
       const state = saveButtonState(input);
 
       // then
-      expect(state).toEqual({
-        label: "Save",
-        emphasized: true,
-        disabled: false,
-        accessibleName: "Save map, unsaved changes",
-      });
+      expect(state).toEqual({ status: "unsaved", emphasized: true, disabled: false });
     });
 
-    it("when the map has no unsaved changes, then the button reads Saved and is quiet", () => {
+    it("when the map has no unsaved changes, then the button is saved and quiet", () => {
       // given
       const input = { isMapEmpty: false, hasUnsavedChanges: false };
 
@@ -27,17 +22,12 @@ describe("saveButtonState", () => {
       const state = saveButtonState(input);
 
       // then
-      expect(state).toEqual({
-        label: "Saved",
-        emphasized: false,
-        disabled: false,
-        accessibleName: "Save map, all changes saved",
-      });
+      expect(state).toEqual({ status: "saved", emphasized: false, disabled: false });
     });
   });
 
   describe("Buttons read Load and Save", () => {
-    it("when the map is empty, then the button reads Save and is disabled", () => {
+    it("when the map is empty, then the button is empty and disabled", () => {
       // given
       const input = { isMapEmpty: true, hasUnsavedChanges: false };
 
@@ -45,7 +35,7 @@ describe("saveButtonState", () => {
       const state = saveButtonState(input);
 
       // then
-      expect(state).toEqual({ label: "Save", emphasized: false, disabled: true, accessibleName: "Save map" });
+      expect(state).toEqual({ status: "empty", emphasized: false, disabled: true });
     });
   });
 });

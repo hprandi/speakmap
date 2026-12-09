@@ -10,10 +10,22 @@ import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
 import { ReplaceMapDialog } from "./ReplaceMapDialog";
-import { saveButtonState } from "./SaveButtonState";
+import { saveButtonState, type SaveButtonStatus } from "./SaveButtonState";
 import { useLeavePageWarning } from "./UseLeavePageWarning";
 
 const codec = new MapFileCodec();
+
+const SAVE_BUTTON_LABELS: Record<SaveButtonStatus, string> = {
+  empty: "Save",
+  unsaved: "Save",
+  saved: "Saved",
+};
+
+const SAVE_BUTTON_NAMES: Record<SaveButtonStatus, string> = {
+  empty: "Save map",
+  unsaved: "Save map, unsaved changes",
+  saved: "Save map, all changes saved",
+};
 
 type MapFileBarProps = {
   readonly graphStore: GraphStore;
@@ -66,12 +78,12 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
         type="button"
         className="map-file-button"
         data-emphasized={saveButton.emphasized}
-        aria-label={saveButton.accessibleName}
+        aria-label={SAVE_BUTTON_NAMES[saveButton.status]}
         disabled={saveButton.disabled}
         onClick={() => void save()}
       >
-        {saveButton.label === "Saved" && <Icon src={checkIcon} size={14} />}
-        {saveButton.label}
+        {saveButton.status === "saved" && <Icon src={checkIcon} size={14} />}
+        {SAVE_BUTTON_LABELS[saveButton.status]}
       </button>
       <input
         ref={fileInputRef}

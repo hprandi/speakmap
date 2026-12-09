@@ -11,12 +11,12 @@ import { App } from "./ui/app/App";
 import { ApiKeyStorage } from "./ui/features/api-key/ApiKeyStorage";
 import { importApiKeyFromUrl } from "./ui/features/api-key/ImportApiKeyFromUrl";
 
-importApiKeyFromUrl({
+const inviteOutcome = importApiKeyFromUrl({
   url: location.href,
   replaceUrl: (url) => history.replaceState(history.state, "", url),
   apiKeyStorage: new ApiKeyStorage(),
-  alert: (message) => window.alert(message),
 });
+if (inviteOutcome === "invalid") window.alert("This invite link is invalid.");
 
 const transcriber = new WebSpeechTranscriber();
 const graphStore = new GraphStore();
