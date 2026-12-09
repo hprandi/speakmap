@@ -18,8 +18,8 @@ export type TranscriptionErrorReason =
 export class TranscriptionError extends Error {
   readonly reason: TranscriptionErrorReason;
 
-  constructor(reason: TranscriptionErrorReason, message: string = reason) {
-    super(message);
+  constructor(reason: TranscriptionErrorReason) {
+    super(reason);
     this.name = "TranscriptionError";
     this.reason = reason;
   }

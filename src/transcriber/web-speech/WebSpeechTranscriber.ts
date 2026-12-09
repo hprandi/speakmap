@@ -45,7 +45,7 @@ export class WebSpeechTranscriber implements Transcriber {
 
   start(language: SpeechLanguage): void {
     if (this.Recognition === null) {
-      throw new TranscriptionError("unsupported", "Speech recognition is not supported in this browser.");
+      throw new TranscriptionError("unsupported");
     }
 
     this.session?.recognition.abort();
@@ -102,7 +102,7 @@ export class WebSpeechTranscriber implements Transcriber {
   }
 
   private toError(code: string): TranscriptionError {
-    return new TranscriptionError(ERROR_REASONS[code] ?? "unknown", `Speech recognition failed: ${code}.`);
+    return new TranscriptionError(ERROR_REASONS[code] ?? "unknown");
   }
 }
 

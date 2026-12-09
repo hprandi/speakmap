@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { InterpretationError } from "../domain/Interpreter";
 import { TranscriptionError } from "../domain/Transcriber";
 import { fileWithMissingParent, loadedHistory, loadedMap, validFile } from "./testing/MapFileFixtures";
 import { setupOrchestrator, speak, speakUntilInterpreting } from "./testing/OrchestratorTestContext";
@@ -248,6 +249,34 @@ describe("Orchestrator", () => {
       await cycle;
       expect(orchestrator.getState().errorMessage).toBe(
         "Microphone access is required. Allow it in your browser and try again.",
+      );
+    });
+
+    it("when the interpretation fails, then the user message for its code is shown", async () => {
+      // given
+      const context = setupOrchestrator();
+      const { cycle } = await speakUntilInterpreting(context, "add pricing");
+
+      // when
+      context.interpreter.result.reject(new InterpretationError("truncated-response"));
+      await cycle;
+
+      // then
+      expect(context.orchestrator.getState().errorMessage).toBe("Claude's answer was cut off. Please try again.");
+    });
+
+    it("when the API returns an error, then the user message shows its status", async () => {
+      // given
+      const context = setupOrchestrator();
+      const { cycle } = await speakUntilInterpreting(context, "add pricing");
+
+      // when
+      context.interpreter.result.reject(new InterpretationError("api-error", 503));
+      await cycle;
+
+      // then
+      expect(context.orchestrator.getState().errorMessage).toBe(
+        "The Anthropic API returned an error (503). Please try again.",
       );
     });
   });
