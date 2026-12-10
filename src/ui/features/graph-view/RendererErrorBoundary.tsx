@@ -3,6 +3,7 @@ import { Component, type ReactNode } from "react";
 type RendererErrorBoundaryProps = {
   /** A new value (the next graph) clears the error and tries to draw again. */
   readonly resetKey: unknown;
+  readonly failureText: string;
   readonly children: ReactNode;
 };
 
@@ -30,7 +31,7 @@ export class RendererErrorBoundary extends Component<RendererErrorBoundaryProps,
     if (this.state.hasError) {
       return (
         <p className="graph-view-error" role="alert">
-          Could not draw the map.
+          {this.props.failureText}
         </p>
       );
     }

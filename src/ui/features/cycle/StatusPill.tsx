@@ -1,11 +1,20 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 import errorIcon from "../../assets/icons/error.svg";
 import { Icon } from "../../components/Icon";
-import { messages } from "../../messages/Messages";
+import { orchestratorFailureToMessage } from "../../messages/OrchestratorFailureToMessage";
 import type { StatusPillDetail, StatusPillTone } from "./StatusPillState";
 import { useStatusPillState } from "./UseStatusPillState";
 import "./StatusPill.css";
+
+const TONE_KEYS = {
+  idle: "statusPill.idle",
+  listening: "statusPill.listening",
+  transcribing: "statusPill.transcribing",
+  mapping: "statusPill.mapping",
+} as const satisfies Record<Exclude<StatusPillTone, "error">, string>;
 
 type StatusPillProps = {
   readonly orchestrator: Orchestrator;
@@ -13,8 +22,9 @@ type StatusPillProps = {
 
 export function StatusPill({ orchestrator }: StatusPillProps) {
   const { tone, detail: detailState, keyHint } = useStatusPillState(orchestrator);
-  const label = messages.statusPillTone[tone];
-  const detail = detailText(detailState);
+  const { t } = useTranslation();
+  const label = tone === "error" ? "" : t(TONE_KEYS[tone]);
+  const detail = detailText(detailState, t);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number>();
 
@@ -32,15 +42,15 @@ export function StatusPill({ orchestrator }: StatusPillProps) {
           {label !== "" && <span className="status-pill-label">{label}</span>}
           {detail !== "" && <span className="status-pill-detail">{detail}</span>}
         </div>
-        {keyHint === "space" && <kbd className="status-pill-key">{messages.key.space}</kbd>}
+        {keyHint === "space" && <kbd className="status-pill-key">{t("keys.space")}</kbd>}
         {keyHint === "escape" && (
           <button
             type="button"
             className="status-pill-cancel"
-            aria-label={`Cancel (${messages.key.escape})`}
+            aria-label={t("statusPill.cancel", { key: t("keys.escape") })}
             onClick={() => orchestrator.cancel()}
           >
-            <kbd className="status-pill-key">{messages.key.escape}</kbd>
+            <kbd className="status-pill-key">{t("keys.escape")}</kbd>
           </button>
         )}
       </div>
@@ -48,16 +58,16 @@ export function StatusPill({ orchestrator }: StatusPillProps) {
   );
 }
 
-function detailText(detail: StatusPillDetail): string {
+function detailText(detail: StatusPillDetail, t: TFunction): string {
   switch (detail.kind) {
     case "none":
       return "";
     case "hint":
-      return messages.statusPillHint;
+      return t("statusPill.hint");
     case "transcript":
       return detail.text;
     case "failure":
-      return messages.failure(detail.failure);
+      return orchestratorFailureToMessage(detail.failure, t);
   }
 }
 

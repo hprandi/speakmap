@@ -1,9 +1,9 @@
-import type { SpeechLanguage } from "../../domain/SpeechLanguage";
+import type { Language } from "../../domain/Language";
 import type { Transcriber } from "../../domain/Transcriber";
 import { deferred } from "./Deferred";
 
 export class FakeTranscriber implements Transcriber {
-  startedWith: SpeechLanguage[] = [];
+  startedWith: Language[] = [];
   stopCount = 0;
   cancelCount = 0;
   transcript = deferred<string>();
@@ -11,7 +11,7 @@ export class FakeTranscriber implements Transcriber {
   isSupported(): boolean {
     return true;
   }
-  start(language: SpeechLanguage): void {
+  start(language: Language): void {
     this.startedWith.push(language);
   }
   stop(): Promise<string> {

@@ -1,6 +1,6 @@
 import type { Graph } from "../../domain/Graph";
 import type { InterpretationResult } from "../../domain/Interpreter";
-import type { SpeechLanguage } from "../../domain/SpeechLanguage";
+import type { Language } from "../../domain/Language";
 import type { CycleFailure, MapFileFailure } from "../OrchestratorFailure";
 
 export type UtteranceOutcome =
@@ -17,7 +17,7 @@ export type UtteranceEntry = {
   readonly kind: "utterance";
   readonly id: string;
   readonly time: string; // ISO 8601, when the cycle ended
-  readonly language: SpeechLanguage;
+  readonly language: Language;
   readonly transcript?: string;
   readonly interpretation?: InterpretationResult;
   readonly outcome: UtteranceOutcome;

@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import type { SpeechLanguage } from "../../../domain/SpeechLanguage";
+import type { Language } from "../../../domain/Language";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
 
 /** Space held: listen. Space released: process. Esc: cancel. Keys typed into text fields are left alone. */
-export function usePushToTalk(orchestrator: Orchestrator, language: SpeechLanguage, enabled: boolean): void {
+export function usePushToTalk(orchestrator: Orchestrator, language: Language, enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
 

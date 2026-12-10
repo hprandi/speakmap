@@ -1,6 +1,6 @@
 import type { Graph } from "./Graph";
 import type { Operation } from "./Operation";
-import type { SpeechLanguage } from "./SpeechLanguage";
+import type { Language } from "./Language";
 
 export type InterpretationResult =
   | { readonly operations: readonly Operation[] }
@@ -10,7 +10,7 @@ export interface Interpreter {
   interpret(
     transcript: string,
     graph: Graph,
-    language: SpeechLanguage,
+    language: Language,
     signal: AbortSignal,
   ): Promise<InterpretationResult>;
 }

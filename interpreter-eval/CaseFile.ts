@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { z } from "zod";
 import type { Graph } from "../src/domain/Graph";
-import type { SpeechLanguage } from "../src/domain/SpeechLanguage";
+import type { Language } from "../src/domain/Language";
 import { IntegrityRules } from "../src/editor/IntegrityRules";
 
 const GraphSchema = z.object({
@@ -33,7 +33,7 @@ const CaseFileSchema = z.object({ cases: z.array(CaseSchema) });
 export type EvalCase = {
   readonly id: string;
   readonly status: "draft" | "reviewed";
-  readonly language: SpeechLanguage;
+  readonly language: Language;
   readonly transcript: string;
   readonly inputGraph: Graph;
   readonly previousGraph?: Graph;

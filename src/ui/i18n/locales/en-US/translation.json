@@ -1,0 +1,133 @@
+{
+  "apiKey": {
+    "cardTitle": "Add your Anthropic API key",
+    "fieldLabel": "Anthropic API key",
+    "save": "Save key",
+    "hint": "Use a dedicated key with a spending limit. It is stored only in this browser.",
+    "clear": "Clear API key",
+    "clearWithMask": "Clear API key ({{masked}})"
+  },
+  "invite": {
+    "invalid": "This invite link is invalid."
+  },
+  "language": {
+    "selector": "Language"
+  },
+  "keys": {
+    "space": "Space",
+    "escape": "Esc"
+  },
+  "statusPill": {
+    "idle": "Ready",
+    "listening": "Listening",
+    "transcribing": "Transcribing",
+    "mapping": "Mapping",
+    "hint": "Hold",
+    "cancel": "Cancel ({{key}})"
+  },
+  "graphView": {
+    "map": "Mind map",
+    "emptyHint": "Hold Space and speak to add your first idea.",
+    "drawFailed": "Could not draw the map."
+  },
+  "mapFile": {
+    "bar": "Map file",
+    "load": "Load",
+    "loadName": "Load map",
+    "save": "Save",
+    "saved": "Saved",
+    "saveNameEmpty": "Save map",
+    "saveNameUnsaved": "Save map, unsaved changes",
+    "saveNameSaved": "Save map, all changes saved",
+    "replaceWarning": "You have unsaved changes. Loading another map will discard them.",
+    "cancel": "Cancel",
+    "loadAnyway": "Load anyway"
+  },
+  "pushToTalk": {
+    "unsupportedTitle": "This browser can’t transcribe speech",
+    "unsupportedText": "Open Speakmap in Chrome, Edge or Safari to map by voice."
+  },
+  "utteranceLog": {
+    "open": "Open utterance log",
+    "close": "Close utterance log",
+    "title": "Utterance log",
+    "save": "Save",
+    "flagError": "flag error",
+    "transcript": "transcript: {{transcript}}",
+    "interpretation": "interpretation:",
+    "result": "result: {{result}}",
+    "resultWithFailure": "result: {{result}}, {{failure}}",
+    "flagged": "flagged: {{kinds}}",
+    "note": "(note: {{note}})",
+    "loaded": "loaded: {{fileName}}",
+    "error": "error: {{failure}}",
+    "outcomes": {
+      "applied": "applied",
+      "rejected": "rejected",
+      "interpretationError": "interpretation-error",
+      "transcriptionError": "transcription-error",
+      "cancelled": "cancelled",
+      "empty": "empty"
+    },
+    "errorKinds": {
+      "transcription": "transcription",
+      "interpretation": "interpretation",
+      "other": "other"
+    },
+    "flagDialog": {
+      "title": "Flag error in {{id}}",
+      "transcription": "Transcription",
+      "interpretation": "Interpretation",
+      "other": "Other",
+      "note": "Note",
+      "cancel": "Cancel",
+      "confirm": "Confirm"
+    }
+  },
+  "failures": {
+    "transcription": {
+      "unsupported": "This browser cannot transcribe speech. Use Chrome, Edge or Safari.",
+      "microphoneDenied": "Microphone access is required. Allow it in your browser and try again.",
+      "microphoneUnavailable": "No microphone was found. Connect one and try again.",
+      "network": "Speech recognition needs a network connection. Check it and try again.",
+      "unknown": "Speech recognition failed. Please try again."
+    },
+    "interpretation": {
+      "refused": "Claude declined to interpret this. Try saying it differently.",
+      "truncatedResponse": "Claude's answer was cut off. Please try again.",
+      "malformedResponse": "Claude's answer could not be understood. Please try again.",
+      "emptyResponse": "Claude's answer had no operations. Please try again.",
+      "invalidKey": "The Anthropic API key is invalid. Check it and try again.",
+      "rateLimited": "Too many requests to the Anthropic API. Wait a moment and try again.",
+      "network": "Could not reach the Anthropic API. Check your connection and try again.",
+      "aborted": "The interpretation was cancelled.",
+      "apiError": "The Anthropic API returned an error ({{status}}). Please try again.",
+      "apiErrorWithoutStatus": "The Anthropic API returned an error (unknown). Please try again.",
+      "unexpected": "The interpretation failed unexpectedly. Please try again."
+    },
+    "apply": {
+      "noOperations": "There are no operations to apply.",
+      "undoNotFirst": "Undo must come first.",
+      "nothingToUndo": "There is nothing to undo."
+    },
+    "importMap": {
+      "invalidJson": "The file is not valid JSON.",
+      "notAMapFile": "The file is not a Speakmap map.",
+      "newerVersion": "The file was saved by a newer version of Speakmap.",
+      "wrongFieldTypes": "The file has fields of the wrong type.",
+      "invalidHistoryEntry": "History entry {{entry}}: {{failure}}"
+    },
+    "invalidMap": {
+      "missingNode": "Node {{nodeId}} does not exist.",
+      "emptyText": "A node cannot have an empty text.",
+      "nodeUnderOwnDescendant": "Node {{nodeId}} cannot be under its own descendant.",
+      "multipleRoots": "Nodes {{first}} and {{second}} are both roots.",
+      "repeatedLabel": "Label {{nodeId}} is used by more than one node.",
+      "nextLabelNotAbove": "The next label {{nextId}} is not above the highest label {{highest}}."
+    },
+    "unexpected": "Something went wrong. Please try again.",
+    "loadFailed": "Could not load {{fileName}}: {{failure}}",
+    "loadWhileBusy": "A map cannot be loaded while an utterance is in progress.",
+    "saveFailed": "Could not save the map: {{detail}}"
+  }
+}

@@ -4,7 +4,8 @@ import type {
   MapLoadedEntry,
   UtteranceLogEntry,
 } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
-import { messages } from "../../messages/Messages";
+import { useTranslation } from "react-i18next";
+import { orchestratorFailureToMessage } from "../../messages/OrchestratorFailureToMessage";
 import { useFollowBottom } from "./UseFollowBottom";
 import { UtteranceLogEntryBlock } from "./UtteranceLogEntryBlock";
 
@@ -35,23 +36,27 @@ export function UtteranceLogEntryList({ entries, onFlagErrors }: UtteranceLogEnt
 }
 
 function MapLoadedEntryBlock({ entry }: { readonly entry: MapLoadedEntry }) {
+  const { t } = useTranslation();
+
   return (
     <article className="utterance-log-entry" data-kind="map-loaded">
       <header className="utterance-log-entry-header">
         <h3>{entry.id}</h3>
       </header>
-      <p>loaded: {entry.fileName}</p>
+      <p>{t("utteranceLog.loaded", { fileName: entry.fileName })}</p>
     </article>
   );
 }
 
 function ErrorEntryBlock({ entry }: { readonly entry: ErrorEntry }) {
+  const { t } = useTranslation();
+
   return (
     <article className="utterance-log-entry" data-kind="error">
       <header className="utterance-log-entry-header">
         <h3>{entry.id}</h3>
       </header>
-      <p>error: {messages.failure(entry.failure)}</p>
+      <p>{t("utteranceLog.error", { failure: orchestratorFailureToMessage(entry.failure, t) })}</p>
     </article>
   );
 }

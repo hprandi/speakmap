@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { ErrorKind, UtteranceEntry } from "../../../orchestrator/utterance-log/UtteranceLogEntry";
 
-const ERROR_KIND_OPTIONS: readonly { readonly kind: ErrorKind; readonly label: string }[] = [
-  { kind: "transcription", label: "Transcription" },
-  { kind: "interpretation", label: "Interpretation" },
-  { kind: "other", label: "Other" },
-];
+const ERROR_KIND_OPTIONS = [
+  { kind: "transcription", labelKey: "utteranceLog.flagDialog.transcription" },
+  { kind: "interpretation", labelKey: "utteranceLog.flagDialog.interpretation" },
+  { kind: "other", labelKey: "utteranceLog.flagDialog.other" },
+] as const satisfies readonly { readonly kind: ErrorKind; readonly labelKey: string }[];
 
 type FlagErrorDialogProps = {
   readonly entry: UtteranceEntry;
@@ -14,6 +15,7 @@ type FlagErrorDialogProps = {
 };
 
 export function FlagErrorDialog({ entry, onConfirm, onClose }: FlagErrorDialogProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [flaggedErrors, setFlaggedErrors] = useState(entry.flaggedErrors);
   const [errorNote, setErrorNote] = useState(entry.errorNote);
@@ -35,7 +37,7 @@ export function FlagErrorDialog({ entry, onConfirm, onClose }: FlagErrorDialogPr
   return (
     <dialog ref={dialogRef} className="flag-error-dialog" onClose={onClose}>
       <form method="dialog" onSubmit={() => onConfirm(flaggedErrors, errorNote)}>
-        <h3>Flag error in {entry.id}</h3>
+        <h3>{t("utteranceLog.flagDialog.title", { id: entry.id })}</h3>
         <fieldset>
           {ERROR_KIND_OPTIONS.map((option) => (
             <label key={option.kind}>
@@ -44,19 +46,19 @@ export function FlagErrorDialog({ entry, onConfirm, onClose }: FlagErrorDialogPr
                 checked={flaggedErrors.includes(option.kind)}
                 onChange={() => toggle(option.kind)}
               />
-              {option.label}
+              {t(option.labelKey)}
             </label>
           ))}
         </fieldset>
         <label className="flag-error-note">
-          Note
+          {t("utteranceLog.flagDialog.note")}
           <textarea value={errorNote} rows={3} onChange={(event) => setErrorNote(event.target.value)} />
         </label>
         <div className="flag-error-actions">
           <button type="button" onClick={() => dialogRef.current?.close()}>
-            Cancel
+            {t("utteranceLog.flagDialog.cancel")}
           </button>
-          <button type="submit">Confirm</button>
+          <button type="submit">{t("utteranceLog.flagDialog.confirm")}</button>
         </div>
       </form>
     </dialog>

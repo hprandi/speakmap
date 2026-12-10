@@ -1,0 +1,133 @@
+{
+  "apiKey": {
+    "cardTitle": "Adicione sua chave de API da Anthropic",
+    "fieldLabel": "Chave de API da Anthropic",
+    "save": "Salvar chave",
+    "hint": "Use uma chave exclusiva com limite de gastos. Ela fica guardada só neste navegador.",
+    "clear": "Remover chave de API",
+    "clearWithMask": "Remover chave de API ({{masked}})"
+  },
+  "invite": {
+    "invalid": "Este link de convite é inválido."
+  },
+  "language": {
+    "selector": "Idioma"
+  },
+  "keys": {
+    "space": "Espaço",
+    "escape": "Esc"
+  },
+  "statusPill": {
+    "idle": "Pronto",
+    "listening": "Ouvindo",
+    "transcribing": "Transcrevendo",
+    "mapping": "Mapeando",
+    "hint": "Segure",
+    "cancel": "Cancelar ({{key}})"
+  },
+  "graphView": {
+    "map": "Mapa mental",
+    "emptyHint": "Segure Espaço e fale para adicionar sua primeira ideia.",
+    "drawFailed": "Não foi possível desenhar o mapa."
+  },
+  "mapFile": {
+    "bar": "Arquivo do mapa",
+    "load": "Abrir",
+    "loadName": "Abrir mapa",
+    "save": "Salvar",
+    "saved": "Salvo",
+    "saveNameEmpty": "Salvar mapa",
+    "saveNameUnsaved": "Salvar mapa, alterações não salvas",
+    "saveNameSaved": "Salvar mapa, todas as alterações salvas",
+    "replaceWarning": "Há alterações não salvas. Abrir outro mapa vai descartá-las.",
+    "cancel": "Cancelar",
+    "loadAnyway": "Abrir mesmo assim"
+  },
+  "pushToTalk": {
+    "unsupportedTitle": "Este navegador não transcreve fala",
+    "unsupportedText": "Abra o Speakmap no Chrome, Edge ou Safari para mapear por voz."
+  },
+  "utteranceLog": {
+    "open": "Abrir log de falas",
+    "close": "Fechar log de falas",
+    "title": "Log de falas",
+    "save": "Salvar",
+    "flagError": "marcar erro",
+    "transcript": "transcrição: {{transcript}}",
+    "interpretation": "interpretação:",
+    "result": "resultado: {{result}}",
+    "resultWithFailure": "resultado: {{result}}, {{failure}}",
+    "flagged": "marcado: {{kinds}}",
+    "note": "(nota: {{note}})",
+    "loaded": "aberto: {{fileName}}",
+    "error": "erro: {{failure}}",
+    "outcomes": {
+      "applied": "aplicado",
+      "rejected": "rejeitado",
+      "interpretationError": "erro-de-interpretação",
+      "transcriptionError": "erro-de-transcrição",
+      "cancelled": "cancelado",
+      "empty": "vazio"
+    },
+    "errorKinds": {
+      "transcription": "transcrição",
+      "interpretation": "interpretação",
+      "other": "outro"
+    },
+    "flagDialog": {
+      "title": "Marcar erro em {{id}}",
+      "transcription": "Transcrição",
+      "interpretation": "Interpretação",
+      "other": "Outro",
+      "note": "Nota",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar"
+    }
+  },
+  "failures": {
+    "transcription": {
+      "unsupported": "Este navegador não transcreve fala. Use o Chrome, Edge ou Safari.",
+      "microphoneDenied": "É preciso acesso ao microfone. Permita no navegador e tente de novo.",
+      "microphoneUnavailable": "Nenhum microfone foi encontrado. Conecte um e tente de novo.",
+      "network": "O reconhecimento de fala precisa de conexão. Verifique a rede e tente de novo.",
+      "unknown": "O reconhecimento de fala falhou. Tente de novo."
+    },
+    "interpretation": {
+      "refused": "O Claude se recusou a interpretar isso. Tente dizer de outro jeito.",
+      "truncatedResponse": "A resposta do Claude veio cortada. Tente de novo.",
+      "malformedResponse": "A resposta do Claude não pôde ser entendida. Tente de novo.",
+      "emptyResponse": "A resposta do Claude não trouxe nenhuma operação. Tente de novo.",
+      "invalidKey": "A chave de API da Anthropic é inválida. Verifique e tente de novo.",
+      "rateLimited": "Requisições demais para a API da Anthropic. Espere um pouco e tente de novo.",
+      "network": "Não foi possível acessar a API da Anthropic. Verifique a conexão e tente de novo.",
+      "aborted": "A interpretação foi cancelada.",
+      "apiError": "A API da Anthropic retornou um erro ({{status}}). Tente de novo.",
+      "apiErrorWithoutStatus": "A API da Anthropic retornou um erro (desconhecido). Tente de novo.",
+      "unexpected": "A interpretação falhou inesperadamente. Tente de novo."
+    },
+    "apply": {
+      "noOperations": "Não há operações para aplicar.",
+      "undoNotFirst": "Desfazer precisa vir primeiro.",
+      "nothingToUndo": "Não há nada para desfazer."
+    },
+    "importMap": {
+      "invalidJson": "O arquivo não é um JSON válido.",
+      "notAMapFile": "O arquivo não é um mapa do Speakmap.",
+      "newerVersion": "O arquivo foi salvo por uma versão mais nova do Speakmap.",
+      "wrongFieldTypes": "O arquivo tem campos com o tipo errado.",
+      "invalidHistoryEntry": "Entrada {{entry}} do histórico: {{failure}}"
+    },
+    "invalidMap": {
+      "missingNode": "O nó {{nodeId}} não existe.",
+      "emptyText": "Um nó não pode ter texto vazio.",
+      "nodeUnderOwnDescendant": "O nó {{nodeId}} não pode ficar abaixo de um descendente dele.",
+      "multipleRoots": "Os nós {{first}} e {{second}} são ambos raiz.",
+      "repeatedLabel": "O rótulo {{nodeId}} é usado por mais de um nó.",
+      "nextLabelNotAbove": "O próximo rótulo {{nextId}} não é maior que o rótulo mais alto {{highest}}."
+    },
+    "unexpected": "Algo deu errado. Tente de novo.",
+    "loadFailed": "Não foi possível abrir {{fileName}}: {{failure}}",
+    "loadWhileBusy": "Não dá para abrir um mapa enquanto uma fala está em andamento.",
+    "saveFailed": "Não foi possível salvar o mapa: {{detail}}"
+  }
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import type { UtteranceLog } from "../../../orchestrator/utterance-log/UtteranceLog";
 import logIcon from "../../assets/icons/log.svg";
 import { downloadJsonFile } from "../../browser-apis/DownloadJsonFile";
@@ -13,6 +14,7 @@ type UtteranceLogPanelProps = {
 };
 
 export function UtteranceLogPanel({ utteranceLog }: UtteranceLogPanelProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const entries = useUtteranceLog(utteranceLog);
 
@@ -26,7 +28,7 @@ export function UtteranceLogPanel({ utteranceLog }: UtteranceLogPanelProps) {
       <button
         type="button"
         className="utterance-log-toggle"
-        aria-label={open ? "Close utterance log" : "Open utterance log"}
+        aria-label={open ? t("utteranceLog.close") : t("utteranceLog.open")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -34,11 +36,11 @@ export function UtteranceLogPanel({ utteranceLog }: UtteranceLogPanelProps) {
       </button>
       {open &&
         createPortal(
-          <aside className="utterance-log" aria-label="Utterance log">
+          <aside className="utterance-log" aria-label={t("utteranceLog.title")}>
             <header className="utterance-log-header">
-              <h2>Utterance log</h2>
+              <h2>{t("utteranceLog.title")}</h2>
               <button type="button" className="utterance-log-save" onClick={save}>
-                Save
+                {t("utteranceLog.save")}
               </button>
             </header>
             <UtteranceLogEntryList

@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { MapCard } from "../../components/MapCard";
 
 export function UnsupportedBrowserCard() {
+  const { t } = useTranslation();
+
   return (
-    <MapCard title="This browser can’t transcribe speech">
-      <p>Open Speakmap in Chrome, Edge or Safari to map by voice.</p>
+    <MapCard title={t("pushToTalk.unsupportedTitle")}>
+      <p>{t("pushToTalk.unsupportedText")}</p>
     </MapCard>
   );
 }
