@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { MapCard } from "../../components/MapCard";
 import "./ApiKeyCard.css";
 
@@ -7,6 +8,7 @@ type ApiKeyCardProps = {
 };
 
 export function ApiKeyCard({ onSave }: ApiKeyCardProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
   const inputId = useId();
 
@@ -18,10 +20,10 @@ export function ApiKeyCard({ onSave }: ApiKeyCardProps) {
   }
 
   return (
-    <MapCard title="Add your Anthropic API key">
+    <MapCard title={t("apiKey.cardTitle")}>
       <form className="api-key-card-form" onSubmit={save}>
         <label className="api-key-card-label" htmlFor={inputId}>
-          Anthropic API key
+          {t("apiKey.fieldLabel")}
         </label>
         <div className="api-key-card-row">
           <input
@@ -35,11 +37,11 @@ export function ApiKeyCard({ onSave }: ApiKeyCardProps) {
             placeholder="sk-ant-..."
           />
           <button type="submit" className="api-key-card-save">
-            Save key
+            {t("apiKey.save")}
           </button>
         </div>
         <p className="api-key-card-hint">
-          Use a dedicated key with a spending limit. It is stored only in this browser and sent only to Anthropic.
+          {t("apiKey.hint")}
         </p>
       </form>
     </MapCard>

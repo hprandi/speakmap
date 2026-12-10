@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Language } from "../../../domain/Language";
 import chevronDownIcon from "../../assets/icons/chevron-down.svg";
 import { Icon } from "../../components/Icon";
@@ -14,11 +15,13 @@ type LanguageSelectorProps = {
 };
 
 export function LanguageSelector({ language, onChange }: LanguageSelectorProps) {
+  const { t } = useTranslation();
+
   return (
     <span className="language-selector">
       <select
         className="language-selector-select"
-        aria-label="Language"
+        aria-label={t("language.selector")}
         value={language}
         onChange={(event) => onChange(event.target.value as Language)}
       >

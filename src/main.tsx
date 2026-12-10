@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { I18nextProvider } from "react-i18next";
 import "./ui/theme/Fonts.css";
 import "./ui/theme/Tokens.css";
 import "./ui/theme/Base.css";
@@ -10,14 +11,19 @@ import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscri
 import { App } from "./ui/app/App";
 import { ApiKeyStorage } from "./ui/features/api-key/ApiKeyStorage";
 import { importApiKeyFromUrl } from "./ui/features/api-key/ImportApiKeyFromUrl";
-import { messages } from "./ui/messages/Messages";
+import { LanguageStorage } from "./ui/features/language/LanguageStorage";
+import { createI18n } from "./ui/i18n/I18n";
+
+const language = new LanguageStorage(navigator.language).get();
+const i18n = createI18n(language);
+document.documentElement.lang = language;
 
 const inviteOutcome = importApiKeyFromUrl({
   url: location.href,
   replaceUrl: (url) => history.replaceState(history.state, "", url),
   apiKeyStorage: new ApiKeyStorage(),
 });
-if (inviteOutcome === "invalid") window.alert(messages.invalidInvite);
+if (inviteOutcome === "invalid") window.alert(i18n.t("invite.invalid"));
 
 const transcriber = new WebSpeechTranscriber();
 const graphStore = new GraphStore();
@@ -25,11 +31,13 @@ const createInterpreter = (apiKey: string) => ClaudeInterpreter.withApiKey(apiKe
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App
-      transcriber={transcriber}
-      graphStore={graphStore}
-      createInterpreter={createInterpreter}
-      Renderer={ReactFlowRenderer}
-    />
+    <I18nextProvider i18n={i18n}>
+      <App
+        transcriber={transcriber}
+        graphStore={graphStore}
+        createInterpreter={createInterpreter}
+        Renderer={ReactFlowRenderer}
+      />
+    </I18nextProvider>
   </StrictMode>,
 );

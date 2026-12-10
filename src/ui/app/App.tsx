@@ -1,6 +1,5 @@
 import { useMemo, useState, type ComponentType } from "react";
 import type { Interpreter } from "../../domain/Interpreter";
-import type { Language } from "../../domain/Language";
 import type { RendererProps } from "../../domain/RendererProps";
 import type { Transcriber } from "../../domain/Transcriber";
 import type { GraphStore } from "../../editor/GraphStore";
@@ -17,12 +16,11 @@ import { MapFileBar } from "../features/map-file/MapFileBar";
 import { UnsupportedBrowserCard } from "../features/push-to-talk/UnsupportedBrowserCard";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
 import { LanguageSelector } from "../features/language/LanguageSelector";
-import { LanguageStorage } from "../features/language/LanguageStorage";
+import { useAppLanguage } from "../features/language/UseAppLanguage";
 import { UtteranceLogPanel } from "../features/utterance-log/UtteranceLogPanel";
 import "./App.css";
 
 const apiKeyStorage = new ApiKeyStorage();
-const languageStorage = new LanguageStorage(navigator.language);
 
 export type AppProps = {
   readonly transcriber: Transcriber;
@@ -33,7 +31,7 @@ export type AppProps = {
 
 export function App({ transcriber, graphStore, createInterpreter, Renderer }: AppProps) {
   const [apiKey, setApiKey] = useState(() => apiKeyStorage.get());
-  const [language, setLanguage] = useState(() => languageStorage.get());
+  const [language, changeLanguage] = useAppLanguage();
   const supported = transcriber.isSupported();
   const hasApiKey = apiKey !== null;
   const card = !supported ? <UnsupportedBrowserCard /> : !hasApiKey ? <ApiKeyCard onSave={saveApiKey} /> : null;
@@ -53,11 +51,6 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
   function saveApiKey(key: string) {
     apiKeyStorage.set(key);
     setApiKey(apiKeyStorage.get());
-  }
-
-  function changeLanguage(newLanguage: Language) {
-    languageStorage.set(newLanguage);
-    setLanguage(newLanguage);
   }
 
   function clearApiKey() {

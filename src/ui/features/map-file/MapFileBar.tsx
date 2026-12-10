@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { MapFileCodec } from "../../../editor/MapFileCodec";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
@@ -7,14 +8,25 @@ import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
 import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
-import { messages } from "../../messages/Messages";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
 import { ReplaceMapDialog } from "./ReplaceMapDialog";
-import { saveButtonState } from "./SaveButtonState";
+import { saveButtonState, type SaveButtonStatus } from "./SaveButtonState";
 import { useLeavePageWarning } from "./UseLeavePageWarning";
 
 const codec = new MapFileCodec();
+
+const SAVE_LABEL_KEYS = {
+  empty: "mapFile.save",
+  unsaved: "mapFile.save",
+  saved: "mapFile.saved",
+} as const satisfies Record<SaveButtonStatus, string>;
+
+const SAVE_NAME_KEYS = {
+  empty: "mapFile.saveNameEmpty",
+  unsaved: "mapFile.saveNameUnsaved",
+  saved: "mapFile.saveNameSaved",
+} as const satisfies Record<SaveButtonStatus, string>;
 
 type MapFileBarProps = {
   readonly graphStore: GraphStore;
@@ -22,6 +34,7 @@ type MapFileBarProps = {
 };
 
 export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
+  const { t } = useTranslation();
   const { graph, hasUnsavedChanges } = useGraphStoreState(graphStore);
   const { status } = useOrchestratorState(orchestrator);
   const saveButton = saveButtonState({ isMapEmpty: graph.nodes.length === 0, hasUnsavedChanges });
@@ -59,20 +72,20 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
   }
 
   return (
-    <section className="map-file-bar" aria-label="Map file">
-      <button type="button" className="map-file-button" aria-label="Load map" disabled={status !== "idle"} onClick={load}>
-        Load
+    <section className="map-file-bar" aria-label={t("mapFile.bar")}>
+      <button type="button" className="map-file-button" aria-label={t("mapFile.loadName")} disabled={status !== "idle"} onClick={load}>
+        {t("mapFile.load")}
       </button>
       <button
         type="button"
         className="map-file-button"
         data-emphasized={saveButton.emphasized}
-        aria-label={messages.saveButtonName[saveButton.status]}
+        aria-label={t(SAVE_NAME_KEYS[saveButton.status])}
         disabled={saveButton.disabled}
         onClick={() => void save()}
       >
         {saveButton.status === "saved" && <Icon src={checkIcon} size={14} />}
-        {messages.saveButtonLabel[saveButton.status]}
+        {t(SAVE_LABEL_KEYS[saveButton.status])}
       </button>
       <input
         ref={fileInputRef}
