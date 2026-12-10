@@ -1,4 +1,4 @@
-import type { SpeechLanguage } from "../../domain/SpeechLanguage";
+import type { Language } from "../../domain/Language";
 import { TranscriptionError, type Transcriber, type TranscriptionErrorReason } from "../../domain/Transcriber";
 
 // TypeScript's DOM types do not include SpeechRecognition itself, so only what this class uses is declared here.
@@ -43,7 +43,7 @@ export class WebSpeechTranscriber implements Transcriber {
     return this.Recognition !== null;
   }
 
-  start(language: SpeechLanguage): void {
+  start(language: Language): void {
     if (this.Recognition === null) {
       throw new TranscriptionError("unsupported");
     }

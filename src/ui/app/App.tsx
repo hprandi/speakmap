@@ -1,7 +1,7 @@
 import { useMemo, useState, type ComponentType } from "react";
 import type { Interpreter } from "../../domain/Interpreter";
+import type { Language } from "../../domain/Language";
 import type { RendererProps } from "../../domain/RendererProps";
-import type { SpeechLanguage } from "../../domain/SpeechLanguage";
 import type { Transcriber } from "../../domain/Transcriber";
 import type { GraphStore } from "../../editor/GraphStore";
 import { Orchestrator } from "../../orchestrator/Orchestrator";
@@ -16,13 +16,13 @@ import { GraphView } from "../features/graph-view/GraphView";
 import { MapFileBar } from "../features/map-file/MapFileBar";
 import { UnsupportedBrowserCard } from "../features/push-to-talk/UnsupportedBrowserCard";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
-import { SpeechLanguageSelector } from "../features/speech-language/SpeechLanguageSelector";
-import { SpeechLanguageStorage } from "../features/speech-language/SpeechLanguageStorage";
+import { LanguageSelector } from "../features/language/LanguageSelector";
+import { LanguageStorage } from "../features/language/LanguageStorage";
 import { UtteranceLogPanel } from "../features/utterance-log/UtteranceLogPanel";
 import "./App.css";
 
 const apiKeyStorage = new ApiKeyStorage();
-const speechLanguageStorage = new SpeechLanguageStorage();
+const languageStorage = new LanguageStorage(navigator.language);
 
 export type AppProps = {
   readonly transcriber: Transcriber;
@@ -33,7 +33,7 @@ export type AppProps = {
 
 export function App({ transcriber, graphStore, createInterpreter, Renderer }: AppProps) {
   const [apiKey, setApiKey] = useState(() => apiKeyStorage.get());
-  const [language, setLanguage] = useState(() => speechLanguageStorage.get());
+  const [language, setLanguage] = useState(() => languageStorage.get());
   const supported = transcriber.isSupported();
   const hasApiKey = apiKey !== null;
   const card = !supported ? <UnsupportedBrowserCard /> : !hasApiKey ? <ApiKeyCard onSave={saveApiKey} /> : null;
@@ -55,8 +55,8 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
     setApiKey(apiKeyStorage.get());
   }
 
-  function changeLanguage(newLanguage: SpeechLanguage) {
-    speechLanguageStorage.set(newLanguage);
+  function changeLanguage(newLanguage: Language) {
+    languageStorage.set(newLanguage);
     setLanguage(newLanguage);
   }
 
@@ -77,7 +77,7 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
           <MapFileBar graphStore={graphStore} orchestrator={orchestrator} />
         </FloatingPanel>
         <FloatingPanel>
-          <SpeechLanguageSelector language={language} onChange={changeLanguage} />
+          <LanguageSelector language={language} onChange={changeLanguage} />
           {apiKey !== null && <ApiKeyButton apiKey={apiKey} onClear={clearApiKey} />}
           <UtteranceLogPanel utteranceLog={utteranceLog} />
         </FloatingPanel>

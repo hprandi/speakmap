@@ -1,8 +1,8 @@
-import type { SpeechLanguage } from "./SpeechLanguage";
+import type { Language } from "./Language";
 
 export interface Transcriber {
   isSupported(): boolean;
-  start(language: SpeechLanguage): void;
+  start(language: Language): void;
   stop(): Promise<string>;
   cancel(): void;
 }

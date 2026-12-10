@@ -1,5 +1,5 @@
 import { InterpretationError, type Interpreter } from "../domain/Interpreter";
-import type { SpeechLanguage } from "../domain/SpeechLanguage";
+import type { Language } from "../domain/Language";
 import { TranscriptionError, type Transcriber } from "../domain/Transcriber";
 import type { GraphStore } from "../editor/GraphStore";
 import { MapFileCodec } from "../editor/MapFileCodec";
@@ -53,7 +53,7 @@ export class Orchestrator {
     return () => this.listeners.delete(listener);
   }
 
-  startCapture(language: SpeechLanguage): void {
+  startCapture(language: Language): void {
     if (this.state.status !== "idle") return;
 
     const cycle: Cycle = {

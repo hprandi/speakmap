@@ -3,7 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { Graph } from "../../domain/Graph";
 import { InterpretationError, type InterpretationResult, type Interpreter } from "../../domain/Interpreter";
 import type { Operation } from "../../domain/Operation";
-import type { SpeechLanguage } from "../../domain/SpeechLanguage";
+import type { Language } from "../../domain/Language";
 import { OutputSchema, type Output, type OutputOperation } from "./OutputSchema";
 import { SYSTEM_PROMPT } from "./SystemPrompt";
 
@@ -28,7 +28,7 @@ export class ClaudeInterpreter implements Interpreter {
   async interpret(
     transcript: string,
     graph: Graph,
-    language: SpeechLanguage,
+    language: Language,
     signal: AbortSignal,
   ): Promise<InterpretationResult> {
     let response;
@@ -56,7 +56,7 @@ export class ClaudeInterpreter implements Interpreter {
     return this.toResult(response.parsed_output);
   }
 
-  private userMessage(transcript: string, graph: Graph, language: SpeechLanguage): string {
+  private userMessage(transcript: string, graph: Graph, language: Language): string {
     return JSON.stringify({ speechLanguage: language, graph, transcript });
   }
 
