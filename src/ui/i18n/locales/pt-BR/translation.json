@@ -3,7 +3,7 @@
     "cardTitle": "Adicione sua chave de API da Anthropic",
     "fieldLabel": "Chave de API da Anthropic",
     "save": "Salvar chave",
-    "hint": "Use uma chave exclusiva com limite de gastos. Ela fica guardada só neste navegador e é enviada só para a Anthropic.",
+    "hint": "Use uma chave exclusiva com limite de gastos. Ela fica guardada só neste navegador.",
     "clear": "Remover chave de API",
     "clearWithMask": "Remover chave de API ({{masked}})"
   },

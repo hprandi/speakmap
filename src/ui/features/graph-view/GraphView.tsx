@@ -12,7 +12,6 @@ type GraphViewProps = {
   readonly showEmptyHint: boolean;
 };
 
-/** The renderer slot: the hint and the error message stay here when the renderer is replaced (design D7). */
 export function GraphView({ graphStore, Renderer, showEmptyHint }: GraphViewProps) {
   const { t } = useTranslation();
   const { graph } = useGraphStoreState(graphStore);

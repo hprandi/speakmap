@@ -3,7 +3,7 @@
     "cardTitle": "Add your Anthropic API key",
     "fieldLabel": "Anthropic API key",
     "save": "Save key",
-    "hint": "Use a dedicated key with a spending limit. It is stored only in this browser and sent only to Anthropic.",
+    "hint": "Use a dedicated key with a spending limit. It is stored only in this browser.",
     "clear": "Clear API key",
     "clearWithMask": "Clear API key ({{masked}})"
   },
