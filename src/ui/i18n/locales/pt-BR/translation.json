@@ -32,16 +32,14 @@
   },
   "mapFile": {
     "bar": "Arquivo do mapa",
-    "load": "Abrir",
-    "loadName": "Abrir mapa",
-    "save": "Salvar",
-    "saved": "Salvo",
-    "saveNameEmpty": "Salvar mapa",
-    "saveNameUnsaved": "Salvar mapa, alterações não salvas",
-    "saveNameSaved": "Salvar mapa, todas as alterações salvas",
-    "replaceWarning": "Há alterações não salvas. Abrir outro mapa vai descartá-las.",
-    "cancel": "Cancelar",
-    "loadAnyway": "Abrir mesmo assim"
+    "newMap": "Novo mapa",
+    "newMapName": "Novo mapa",
+    "import": "Importar",
+    "importName": "Importar mapa",
+    "export": "Exportar",
+    "exportName": "Exportar mapa",
+    "replaceWarning": "O mapa atual será descartado.",
+    "cancel": "Cancelar"
   },
   "pushToTalk": {
     "unsupportedTitle": "Este navegador não transcreve fala",
@@ -66,7 +64,7 @@
     "resultWithFailure": "resultado: {{result}}, {{failure}}",
     "flagged": "marcado: {{kinds}}",
     "note": "(nota: {{note}})",
-    "loaded": "aberto: {{fileName}}",
+    "imported": "importado: {{fileName}}",
     "error": "erro: {{failure}}",
     "outcomes": {
       "applied": "aplicado",
@@ -135,6 +133,8 @@
     "unexpected": "Algo deu errado. Tente de novo.",
     "loadFailed": "Não foi possível abrir {{fileName}}: {{failure}}",
     "loadWhileBusy": "Não dá para abrir um mapa enquanto uma fala está em andamento.",
-    "saveFailed": "Não foi possível salvar o mapa: {{detail}}"
+    "saveFailed": "Não foi possível salvar o mapa: {{detail}}",
+    "restoreFailed": "Não foi possível restaurar o mapa salvo: {{failure}}",
+    "storeFailed": "O Speakmap não conseguiu salvar o mapa neste navegador. Exporte-o para guardar uma cópia."
   }
 }

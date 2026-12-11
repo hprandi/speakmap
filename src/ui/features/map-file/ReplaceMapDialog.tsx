@@ -1,12 +1,20 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
+export type ReplaceMapAction = "new-map" | "import";
+
+const CONFIRM_KEYS = {
+  "new-map": "mapFile.newMap",
+  import: "mapFile.import",
+} as const satisfies Record<ReplaceMapAction, string>;
+
 type ReplaceMapDialogProps = {
+  readonly action: ReplaceMapAction;
   readonly onConfirm: () => void;
   readonly onClose: () => void;
 };
 
-export function ReplaceMapDialog({ onConfirm, onClose }: ReplaceMapDialogProps) {
+export function ReplaceMapDialog({ action, onConfirm, onClose }: ReplaceMapDialogProps) {
   const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -24,7 +32,7 @@ export function ReplaceMapDialog({ onConfirm, onClose }: ReplaceMapDialogProps) 
             {t("mapFile.cancel")}
           </button>
           <button type="submit" className="replace-map-confirm">
-            {t("mapFile.loadAnyway")}
+            {t(CONFIRM_KEYS[action])}
           </button>
         </div>
       </form>

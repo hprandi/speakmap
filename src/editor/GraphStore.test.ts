@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
+import { ErrorNoticeQueue } from "../notices/ErrorNoticeQueue";
+import { BrowserMapStorage } from "./storage/browser/BrowserMapStorage";
+import { InMemoryMapStorage } from "./storage/memory/InMemoryMapStorage";
 import { GraphStore } from "./GraphStore";
 
 function add(text: string, parentId?: number): Operation {
@@ -21,6 +24,28 @@ function idsOf(graph: Graph): number[] {
   return graph.nodes.map((node) => node.id);
 }
 
+type MemoryStorage = Storage & { failWrites: boolean; writes: number };
+
+function memoryStorage(): MemoryStorage {
+  const items = new Map<string, string>();
+  const storage = {
+    failWrites: false,
+    writes: 0,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem(key: string, value: string) {
+      if (storage.failWrites) throw new Error("The quota has been exceeded.");
+      storage.writes++;
+      items.set(key, value);
+    },
+    removeItem: (key: string) => void items.delete(key),
+  };
+  return storage as unknown as MemoryStorage;
+}
+
+function openOn(storage: Storage): GraphStore {
+  return new GraphStore(new BrowserMapStorage(new ErrorNoticeQueue(), storage));
+}
+
 const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, nextId: 2 };
 const productWithSize: Graph = {
   nodes: [
@@ -33,7 +58,7 @@ const productWithSize: Graph = {
 
 // Utterances: [1], [2], [3], then one utterance with [4, 5]. Node 5 has focus.
 function storeWithFiveNodes(): GraphStore {
-  const store = new GraphStore();
+  const store = new GraphStore(new InMemoryMapStorage());
   store.apply([add("Product")]);
   store.apply([add("Pricing", 1)]);
   store.apply([add("Monthly", 2)]);
@@ -45,7 +70,7 @@ describe("GraphStore", () => {
   describe("Map starts empty", () => {
     it("when created, then the map has no nodes and no focus", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const graph = store.getGraph();
@@ -53,12 +78,109 @@ describe("GraphStore", () => {
       // then
       expect(graph).toEqual(EMPTY_GRAPH);
     });
+
+    it("when opened with nothing stored, then the map is empty", () => {
+      // given
+      const storage = memoryStorage();
+
+      // when
+      const store = openOn(storage);
+
+      // then
+      expect(store.getGraph()).toEqual(EMPTY_GRAPH);
+    });
+  });
+
+  describe("Map is stored after every change", () => {
+    it("when an utterance is applied, then reopening shows the map", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+
+      // when
+      store.apply([add("Product")]);
+
+      // then
+      expect(openOn(storage).getGraph()).toEqual(productOnly);
+    });
+
+    it("when an utterance is undone, then reopening shows the map before it", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+      store.apply([add("Product")]);
+      store.apply([add("Size", 1)]);
+
+      // when
+      store.apply([undo]);
+
+      // then
+      expect(openOn(storage).getGraph()).toEqual(productOnly);
+    });
+
+    it("when the map is replaced, then reopening shows the new map and history", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+
+      // when
+      store.replace(productWithSize, [EMPTY_GRAPH, productOnly]);
+
+      // then
+      const reopened = openOn(storage);
+      expect(reopened.getGraph()).toEqual(productWithSize);
+      expect(reopened.getHistory()).toEqual([EMPTY_GRAPH, productOnly]);
+    });
+
+    it("when the store opens or an utterance is rejected, then nothing is written", () => {
+      // given
+      const storage = memoryStorage();
+      storage.setItem("speakmap.map", "not json");
+      storage.writes = 0;
+
+      // when
+      const store = openOn(storage);
+      store.apply([add("Size", 9)]);
+
+      // then
+      expect(storage.writes).toBe(0);
+    });
+  });
+
+  describe("Stored map is restored when the app opens", () => {
+    it("when opened on a stored map, then its map, focus and undo history are restored", () => {
+      // given
+      const storage = memoryStorage();
+      openOn(storage).replace(productWithSize, [EMPTY_GRAPH, productOnly]);
+
+      // when
+      const store = openOn(storage);
+
+      // then
+      expect(store.getGraph()).toEqual(productWithSize);
+      expect(store.apply([undo])).toEqual({ ok: true, graph: productOnly });
+    });
+  });
+
+  describe("A failed write is reported once", () => {
+    it("when the map cannot be stored, then the map keeps the change", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+      storage.failWrites = true;
+
+      // when
+      store.apply([add("Product")]);
+
+      // then
+      expect(store.getGraph()).toEqual(productOnly);
+    });
   });
 
   describe("Store can start from a given state", () => {
     it("when created with a map, then the map is that map", () => {
       // given
-      const store = new GraphStore(productWithSize);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize));
 
       // when
       const graph = store.getGraph();
@@ -69,7 +191,7 @@ describe("GraphStore", () => {
 
     it("when created with a history and the utterance is an undo, then the map goes back to the last map of the history", () => {
       // given
-      const store = new GraphStore(productWithSize, [productOnly]);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize, [productOnly]));
 
       // when
       const result = store.apply([undo]);
@@ -83,7 +205,7 @@ describe("GraphStore", () => {
   describe("Operations from one utterance apply all or nothing", () => {
     it("when the operations are valid, then the map is replaced", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([add("Product")]);
@@ -157,7 +279,7 @@ describe("GraphStore", () => {
 
     it("when undoing past the oldest entry of the history, then nothing is left to undo", () => {
       // given
-      const store = new GraphStore(productWithSize, [productOnly]);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize, [productOnly]));
       store.apply([undo]);
 
       // when
@@ -212,7 +334,7 @@ describe("GraphStore", () => {
 
     it("when there is nothing to undo, then it is rejected and the map is unchanged", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([undo]);
@@ -224,7 +346,7 @@ describe("GraphStore", () => {
 
     it("when there is nothing to undo before other operations, then it is rejected", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([undo, add("Product")]);
@@ -257,7 +379,7 @@ describe("GraphStore", () => {
   describe("Every applied utterance is kept for undo", () => {
     it("when utterances are applied, then the history holds the map before each, oldest first", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       store.apply([add("Product")]);
       const afterFirst = store.getGraph();
 
@@ -294,7 +416,7 @@ describe("GraphStore", () => {
   });
 
   describe("Map can be loaded from a file", () => {
-    it("when the state is replaced, then the map and history are the given ones and the map counts as saved", () => {
+    it("when the state is replaced, then the map and history are the given ones", () => {
       // given
       const store = storeWithFiveNodes();
 
@@ -302,13 +424,13 @@ describe("GraphStore", () => {
       store.replace(productWithSize, [EMPTY_GRAPH, productOnly]);
 
       // then
-      expect(store.getState()).toEqual({ graph: productWithSize, hasUnsavedChanges: false });
+      expect(store.getState()).toEqual({ graph: productWithSize });
       expect(store.getHistory()).toEqual([EMPTY_GRAPH, productOnly]);
     });
 
     it("when a node is added after a replace, then it is labeled from the loaded next label", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       store.replace({ ...productWithSize, nextId: 7 }, []);
 
       // when
@@ -343,85 +465,10 @@ describe("GraphStore", () => {
     });
   });
 
-  describe("Unsaved changes are tracked", () => {
-    it("when the store starts, then its map counts as saved", () => {
-      // given
-      const store = new GraphStore(productWithSize);
-
-      // when
-      const state = store.getState();
-
-      // then
-      expect(state).toEqual({ graph: productWithSize, hasUnsavedChanges: false });
-    });
-
-    it("when an utterance is applied, then the map has unsaved changes", () => {
-      // given
-      const store = new GraphStore();
-
-      // when
-      store.apply([add("Product")]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: true });
-    });
-
-    it("when the map is marked saved, then it has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-
-      // when
-      store.markSaved(store.getGraph());
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: false });
-    });
-
-    it("when the map changed after the saved map was captured, then it still has unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const captured = store.getGraph();
-      store.apply([add("Discount", 1)]);
-
-      // when
-      store.markSaved(captured);
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: true });
-    });
-
-    it("when an utterance after a save is undone, then the map has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const saved = store.getGraph();
-      store.markSaved(saved);
-      store.apply([add("Discount", 1)]);
-
-      // when
-      store.apply([undo]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: saved, hasUnsavedChanges: false });
-    });
-
-    it("when an utterance after a save is rejected, then the map has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const saved = store.getGraph();
-      store.markSaved(saved);
-
-      // when
-      store.apply([add("Discount", 9)]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: saved, hasUnsavedChanges: false });
-    });
-  });
-
   describe("Map changes are observable", () => {
     it("when an utterance is applied, then every observer receives the new state", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const first = vi.fn();
       const second = vi.fn();
       store.subscribe(first);
@@ -463,7 +510,7 @@ describe("GraphStore", () => {
 
     it("when a request is rejected, then observers are not notified", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const listener = vi.fn();
       store.subscribe(listener);
 
@@ -473,19 +520,6 @@ describe("GraphStore", () => {
 
       // then
       expect(listener).not.toHaveBeenCalled();
-    });
-
-    it("when the map is marked saved, then observers receive the saved state", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const listener = vi.fn();
-      store.subscribe(listener);
-
-      // when
-      store.markSaved(store.getGraph());
-
-      // then
-      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: store.getGraph(), hasUnsavedChanges: false });
     });
 
     it("when the state is replaced, then observers receive the loaded state", () => {
@@ -498,12 +532,12 @@ describe("GraphStore", () => {
       store.replace(productWithSize, []);
 
       // then
-      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: productWithSize, hasUnsavedChanges: false });
+      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: productWithSize });
     });
 
     it("when an observer unsubscribes, then it is no longer notified", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const listener = vi.fn();
       const unsubscribe = store.subscribe(listener);
       unsubscribe();

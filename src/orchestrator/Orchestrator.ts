@@ -1,3 +1,4 @@
+import { EMPTY_GRAPH } from "../domain/Graph";
 import { InterpretationError, type Interpreter } from "../domain/Interpreter";
 import type { Language } from "../domain/Language";
 import { TranscriptionError, type Transcriber } from "../domain/Transcriber";
@@ -127,6 +128,13 @@ export class Orchestrator {
 
     this.graphStore.replace(decoded.graph, decoded.history);
     this.utteranceLog.recordLoad(fileName, decoded.graph);
+    this.setState({ status: "idle", transcript: this.state.transcript });
+  }
+
+  newMap(): void {
+    if (this.state.status !== "idle") return;
+
+    this.graphStore.replace(EMPTY_GRAPH, []);
     this.setState({ status: "idle", transcript: this.state.transcript });
   }
 

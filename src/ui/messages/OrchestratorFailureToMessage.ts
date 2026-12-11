@@ -66,7 +66,7 @@ function applyFailureToMessage(failure: ApplyFailure, t: TFunction): string {
   }
 }
 
-function importMapFailureToMessage(failure: ImportMapFailure, t: TFunction): string {
+export function importMapFailureToMessage(failure: ImportMapFailure, t: TFunction): string {
   switch (failure.code) {
     case "invalid-json":
       return t("failures.importMap.invalidJson");

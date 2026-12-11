@@ -5,6 +5,8 @@ import "./ui/theme/Fonts.css";
 import "./ui/theme/Tokens.css";
 import "./ui/theme/Base.css";
 import { GraphStore } from "./editor/GraphStore";
+import { ErrorNoticeQueue } from "./notices/ErrorNoticeQueue";
+import { BrowserMapStorage } from "./editor/storage/browser/BrowserMapStorage";
 import { ClaudeInterpreter } from "./interpreter/claude/ClaudeInterpreter";
 import { ReactFlowRenderer } from "./renderer/react-flow/ReactFlowRenderer";
 import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscriber";
@@ -31,7 +33,8 @@ const microphonePermission = await MicrophonePermission.read({
   mediaDevices: navigator.mediaDevices,
 });
 const transcriber = new WebSpeechTranscriber();
-const graphStore = new GraphStore();
+const errorNotices = new ErrorNoticeQueue();
+const graphStore = new GraphStore(new BrowserMapStorage(errorNotices));
 const createInterpreter = (apiKey: string) => ClaudeInterpreter.withApiKey(apiKey);
 
 createRoot(document.getElementById("root")!).render(
@@ -41,6 +44,7 @@ createRoot(document.getElementById("root")!).render(
         transcriber={transcriber}
         microphonePermission={microphonePermission}
         graphStore={graphStore}
+        errorNotices={errorNotices}
         createInterpreter={createInterpreter}
         Renderer={ReactFlowRenderer}
       />

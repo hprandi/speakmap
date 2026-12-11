@@ -1,6 +1,7 @@
 import { expect, vi } from "vitest";
 import type { Operation } from "../../domain/Operation";
 import { GraphStore } from "../../editor/GraphStore";
+import { InMemoryMapStorage } from "../../editor/storage/memory/InMemoryMapStorage";
 import { FakeInterpreter } from "../fakes/FakeInterpreter";
 import { FakeTranscriber } from "../fakes/FakeTranscriber";
 import { Orchestrator } from "../Orchestrator";
@@ -12,7 +13,7 @@ export type OrchestratorTestContext = ReturnType<typeof setupOrchestrator>;
 export function setupOrchestrator() {
   const transcriber = new FakeTranscriber();
   const interpreter = new FakeInterpreter();
-  const graphStore = new GraphStore();
+  const graphStore = new GraphStore(new InMemoryMapStorage());
   const utteranceLog = new UtteranceLog();
   const orchestrator = new Orchestrator({
     transcriber,

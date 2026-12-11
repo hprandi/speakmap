@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { EMPTY_GRAPH } from "../domain/Graph";
 import { TranscriptionError } from "../domain/Transcriber";
 import { fileWithMissingParent, loadedHistory, loadedMap, validFile } from "./testing/MapFileFixtures";
 import { setupOrchestrator, speak, speakUntilInterpreting } from "./testing/OrchestratorTestContext";
@@ -379,6 +380,81 @@ describe("Orchestrator", () => {
         code: "save-failed",
         detail: "The folder cannot be written.",
       });
+    });
+  });
+
+  describe("Map can be started over", () => {
+    it("when a new map is started, then the map and its history are empty and nothing is logged", () => {
+      // given
+      const context = setupOrchestrator();
+      context.graphStore.apply([{ type: "add_node", text: "Product" }]);
+      context.graphStore.apply([{ type: "add_node", text: "Pricing", parentId: 1 }]);
+
+      // when
+      context.orchestrator.newMap();
+
+      // then
+      expect(context.graphStore.getGraph()).toEqual(EMPTY_GRAPH);
+      expect(context.graphStore.getHistory()).toEqual([]);
+      expect(context.utteranceLog.getEntries()).toEqual([]);
+    });
+
+    it("when a node is added after a new map, then it is labeled 1", async () => {
+      // given
+      const context = setupOrchestrator();
+      context.graphStore.apply([{ type: "add_node", text: "Product" }]);
+      context.graphStore.apply([{ type: "add_node", text: "Pricing", parentId: 1 }]);
+      context.orchestrator.newMap();
+
+      // when
+      await speak(context, "add business", [{ type: "add_node", text: "Business" }]);
+
+      // then
+      expect(context.graphStore.getGraph().nodes).toEqual([{ id: 1, text: "Business" }]);
+    });
+
+    it("when the user undoes after a new map, then there is nothing to undo", async () => {
+      // given
+      const context = setupOrchestrator();
+      context.graphStore.apply([{ type: "add_node", text: "Product" }]);
+      context.orchestrator.newMap();
+
+      // when
+      await speak(context, "undo", [{ type: "undo" }]);
+
+      // then
+      expect(context.orchestrator.getState().failure).toEqual({
+        code: "rejected",
+        failure: { code: "nothing-to-undo" },
+      });
+    });
+
+    it("when a new map is started after an error, then the failure is cleared", async () => {
+      // given
+      const context = setupOrchestrator();
+      context.graphStore.apply([{ type: "add_node", text: "Product" }]);
+      await speak(context, "under 9, pricing", [{ type: "add_node", text: "Pricing", parentId: 9 }]);
+
+      // when
+      context.orchestrator.newMap();
+
+      // then
+      expect(context.orchestrator.getState().failure).toBeUndefined();
+    });
+
+    it("when a new map is started while an utterance is being interpreted, then the map is unchanged and nothing is reported", async () => {
+      // given
+      const context = setupOrchestrator();
+      context.graphStore.apply([{ type: "add_node", text: "Product" }]);
+      await speakUntilInterpreting(context, "add pricing");
+      const before = context.graphStore.getGraph();
+
+      // when
+      context.orchestrator.newMap();
+
+      // then
+      expect(context.graphStore.getGraph()).toBe(before);
+      expect(context.orchestrator.getState()).toEqual({ status: "interpreting", transcript: "add pricing" });
     });
   });
 
