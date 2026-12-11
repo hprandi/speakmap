@@ -1,7 +1,7 @@
-import type { Graph } from "../../domain/Graph";
-import type { MapStorage, StoredMap } from "../../domain/MapStorage";
-import { MapFileCodec } from "../../editor/MapFileCodec";
-import type { ErrorNoticeQueue } from "../../notices/ErrorNoticeQueue";
+import type { Graph } from "../../../domain/Graph";
+import type { MapStorage, StoredMap } from "../../../domain/MapStorage";
+import { MapFileCodec } from "../../MapFileCodec";
+import type { ErrorNoticeQueue } from "../../../notices/ErrorNoticeQueue";
 import { InMemoryMapStorage } from "../memory/InMemoryMapStorage";
 
 const STORAGE_KEY = "speakmap.map";
@@ -31,14 +31,14 @@ export class BrowserMapStorage implements MapStorage {
     return this.memory.get();
   }
 
-  save(graph: Graph, history: readonly Graph[]): void {
-    this.memory.save(graph, history);
+  set(graph: Graph, history: readonly Graph[]): void {
+    this.memory.set(graph, history);
     try {
       this.storage.setItem(STORAGE_KEY, this.codec.encode(graph, history, this.now()));
-    } catch (error) {
+    } catch {
       if (this.storeFailureNoticed) return;
       this.storeFailureNoticed = true;
-      this.notices.publish({ type: "map-store-failed", detail: error instanceof Error ? error.message : String(error) });
+      this.notices.publish({ type: "map-store-failed" });
     }
   }
 

@@ -1,5 +1,5 @@
-import { EMPTY_GRAPH, type Graph } from "../../domain/Graph";
-import type { MapStorage, StoredMap } from "../../domain/MapStorage";
+import { EMPTY_GRAPH, type Graph } from "../../../domain/Graph";
+import type { MapStorage, StoredMap } from "../../../domain/MapStorage";
 
 export class InMemoryMapStorage implements MapStorage {
   private current: StoredMap;
@@ -12,7 +12,7 @@ export class InMemoryMapStorage implements MapStorage {
     return this.current;
   }
 
-  save(graph: Graph, history: readonly Graph[]): void {
+  set(graph: Graph, history: readonly Graph[]): void {
     this.current = { graph, history: [...history] };
   }
 }

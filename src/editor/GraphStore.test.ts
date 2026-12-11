@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
 import { ErrorNoticeQueue } from "../notices/ErrorNoticeQueue";
-import { BrowserMapStorage } from "../storage/browser/BrowserMapStorage";
-import { InMemoryMapStorage } from "../storage/memory/InMemoryMapStorage";
+import { BrowserMapStorage } from "./storage/browser/BrowserMapStorage";
+import { InMemoryMapStorage } from "./storage/memory/InMemoryMapStorage";
 import { GraphStore } from "./GraphStore";
 
 function add(text: string, parentId?: number): Operation {

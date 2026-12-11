@@ -35,7 +35,7 @@ export class GraphStore {
   }
 
   replace(graph: Graph, history: readonly Graph[]): void {
-    this.change(graph, history);
+    this.update(graph, history);
   }
 
   subscribe(listener: GraphListener): () => void {
@@ -56,7 +56,7 @@ export class GraphStore {
     const result = this.applier.apply(graph, edits);
     if (!result.ok) return result;
 
-    this.change(result.graph, [...history, graph]);
+    this.update(result.graph, [...history, graph]);
     return result;
   }
 
@@ -66,19 +66,19 @@ export class GraphStore {
     if (restored === undefined) return this.reject({ code: "nothing-to-undo" });
 
     if (edits.length === 0) {
-      this.change(restored, history.slice(0, -1));
+      this.update(restored, history.slice(0, -1));
       return { ok: true, graph: restored };
     }
 
     const result = this.applier.apply(restored, edits);
     if (!result.ok) return result;
 
-    this.change(result.graph, history);
+    this.update(result.graph, history);
     return result;
   }
 
-  private change(graph: Graph, history: readonly Graph[]): void {
-    this.storage.save(graph, history);
+  private update(graph: Graph, history: readonly Graph[]): void {
+    this.storage.set(graph, history);
     this.state = { graph };
     for (const listener of this.listeners) listener(this.state);
   }

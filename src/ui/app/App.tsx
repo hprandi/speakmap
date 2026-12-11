@@ -50,7 +50,7 @@ export function App({ transcriber, graphStore, errorNotices, createInterpreter, 
     return { orchestrator, utteranceLog };
   }, [transcriber, graphStore, createInterpreter, apiKey]);
   usePushToTalk(orchestrator, language, supported && hasApiKey);
-  useErrorNotices(errorNotices, orchestrator);
+  useErrorNotices(errorNotices);
 
   function saveApiKey(key: string) {
     apiKeyStorage.set(key);

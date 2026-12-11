@@ -7,5 +7,5 @@ export type StoredMap = {
 
 export type MapStorage = {
   get(): StoredMap;
-  save(graph: Graph, history: readonly Graph[]): void;
+  set(graph: Graph, history: readonly Graph[]): void;
 };

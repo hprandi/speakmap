@@ -458,23 +458,6 @@ describe("Orchestrator", () => {
     });
   });
 
-  describe("A failed write is reported once", () => {
-    it("when an autosave failure is logged, then an error entry is added and the state is unchanged", () => {
-      // given
-      const context = setupOrchestrator();
-      const before = context.orchestrator.getState();
-
-      // when
-      context.orchestrator.logFailure({ code: "store-failed", detail: "The quota has been exceeded." });
-
-      // then
-      expect(context.utteranceLog.getEntries()).toMatchObject([
-        { kind: "error", id: "E1", failure: { code: "store-failed", detail: "The quota has been exceeded." } },
-      ]);
-      expect(context.orchestrator.getState()).toBe(before);
-    });
-  });
-
   describe("Observable state", () => {
     it("when an observer unsubscribes, then it is no longer notified", () => {
       const { orchestrator } = setupOrchestrator();

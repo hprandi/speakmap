@@ -138,10 +138,6 @@ export class Orchestrator {
     this.setState({ status: "idle", transcript: this.state.transcript });
   }
 
-  logFailure(failure: MapFileFailure): void {
-    this.utteranceLog.recordFailure(failure);
-  }
-
   reportFailure(failure: MapFileFailure): void {
     this.utteranceLog.recordFailure(failure);
     this.setState({ ...this.state, failure });

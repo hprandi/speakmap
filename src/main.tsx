@@ -6,7 +6,7 @@ import "./ui/theme/Tokens.css";
 import "./ui/theme/Base.css";
 import { GraphStore } from "./editor/GraphStore";
 import { ErrorNoticeQueue } from "./notices/ErrorNoticeQueue";
-import { BrowserMapStorage } from "./storage/browser/BrowserMapStorage";
+import { BrowserMapStorage } from "./editor/storage/browser/BrowserMapStorage";
 import { ClaudeInterpreter } from "./interpreter/claude/ClaudeInterpreter";
 import { ReactFlowRenderer } from "./renderer/react-flow/ReactFlowRenderer";
 import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscriber";

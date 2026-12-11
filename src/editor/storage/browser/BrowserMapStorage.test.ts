@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_GRAPH, type Graph } from "../../domain/Graph";
-import { ErrorNoticeQueue } from "../../notices/ErrorNoticeQueue";
+import { EMPTY_GRAPH, type Graph } from "../../../domain/Graph";
+import type { ErrorNotice } from "../../../domain/ErrorNotice";
+import { ErrorNoticeQueue } from "../../../notices/ErrorNoticeQueue";
 import { BrowserMapStorage } from "./BrowserMapStorage";
 
 type MemoryStorage = Storage & { failWrites: boolean };
@@ -17,6 +18,12 @@ function memoryStorage(): MemoryStorage {
     removeItem: (key: string) => void items.delete(key),
   };
   return storage as unknown as MemoryStorage;
+}
+
+function received(queue: ErrorNoticeQueue): ErrorNotice[] {
+  const notices: ErrorNotice[] = [];
+  queue.subscribe((notice) => notices.push(notice));
+  return notices;
 }
 
 const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, nextId: 2 };
@@ -37,7 +44,7 @@ describe("BrowserMapStorage", () => {
 
       // then
       expect(mapStorage.get()).toEqual({ graph: EMPTY_GRAPH, history: [] });
-      expect(notices.take()).toEqual([{ type: "map-restore-failed", failure: { code: "newer-version" } }]);
+      expect(received(notices)).toEqual([{ type: "map-restore-failed", failure: { code: "newer-version" } }]);
     });
   });
 
@@ -50,11 +57,11 @@ describe("BrowserMapStorage", () => {
       const mapStorage = new BrowserMapStorage(notices, storage);
 
       // when
-      mapStorage.save(productOnly, []);
-      mapStorage.save(productOnly, []);
+      mapStorage.set(productOnly, []);
+      mapStorage.set(productOnly, []);
 
       // then
-      expect(notices.take()).toEqual([{ type: "map-store-failed", detail: "The quota has been exceeded." }]);
+      expect(received(notices)).toEqual([{ type: "map-store-failed" }]);
     });
   });
 });

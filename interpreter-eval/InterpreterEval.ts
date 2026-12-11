@@ -6,7 +6,7 @@ import {
   type Interpreter,
 } from "../src/domain/Interpreter";
 import { GraphStore } from "../src/editor/GraphStore";
-import { InMemoryMapStorage } from "../src/storage/memory/InMemoryMapStorage";
+import { InMemoryMapStorage } from "../src/editor/storage/memory/InMemoryMapStorage";
 import type { CaseFile, EvalCase } from "./CaseFile";
 import { MapMatcher } from "./MapMatcher";
 

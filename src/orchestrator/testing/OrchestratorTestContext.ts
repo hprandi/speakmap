@@ -1,7 +1,7 @@
 import { expect, vi } from "vitest";
 import type { Operation } from "../../domain/Operation";
 import { GraphStore } from "../../editor/GraphStore";
-import { InMemoryMapStorage } from "../../storage/memory/InMemoryMapStorage";
+import { InMemoryMapStorage } from "../../editor/storage/memory/InMemoryMapStorage";
 import { FakeInterpreter } from "../fakes/FakeInterpreter";
 import { FakeTranscriber } from "../fakes/FakeTranscriber";
 import { Orchestrator } from "../Orchestrator";
