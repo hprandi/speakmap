@@ -5,7 +5,6 @@ import { OperationApplier, type ApplyResult, type EditOperation } from "./Operat
 
 export type GraphStoreState = {
   readonly graph: Graph;
-  readonly hasUnsavedChanges: boolean;
 };
 
 export type GraphListener = (state: GraphStoreState) => void;
@@ -13,7 +12,6 @@ export type GraphListener = (state: GraphStoreState) => void;
 export class GraphStore {
   private graph: Graph;
   private history: Graph[];
-  private lastSavedGraph: Graph;
   private state: GraphStoreState;
   private readonly listeners = new Set<GraphListener>();
   private readonly applier: OperationApplier;
@@ -25,8 +23,7 @@ export class GraphStore {
   ) {
     this.graph = graph;
     this.history = [...history];
-    this.lastSavedGraph = graph;
-    this.state = { graph, hasUnsavedChanges: false };
+    this.state = { graph };
     this.applier = applier;
   }
 
@@ -44,13 +41,7 @@ export class GraphStore {
 
   replace(graph: Graph, history: readonly Graph[]): void {
     this.history = [...history];
-    this.lastSavedGraph = graph;
     this.setCurrentGraph(graph);
-  }
-
-  markSaved(graph: Graph): void {
-    this.lastSavedGraph = graph;
-    this.publish();
   }
 
   subscribe(listener: GraphListener): () => void {
@@ -94,11 +85,7 @@ export class GraphStore {
 
   private setCurrentGraph(graph: Graph): void {
     this.graph = graph;
-    this.publish();
-  }
-
-  private publish(): void {
-    this.state = { graph: this.graph, hasUnsavedChanges: this.graph !== this.lastSavedGraph };
+    this.state = { graph };
     for (const listener of this.listeners) listener(this.state);
   }
 

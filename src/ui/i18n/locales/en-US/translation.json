@@ -32,16 +32,14 @@
   },
   "mapFile": {
     "bar": "Map file",
-    "load": "Load",
-    "loadName": "Load map",
-    "save": "Save",
-    "saved": "Saved",
-    "saveNameEmpty": "Save map",
-    "saveNameUnsaved": "Save map, unsaved changes",
-    "saveNameSaved": "Save map, all changes saved",
-    "replaceWarning": "You have unsaved changes. Loading another map will discard them.",
-    "cancel": "Cancel",
-    "loadAnyway": "Load anyway"
+    "newMap": "New map",
+    "newMapName": "New map",
+    "import": "Import",
+    "importName": "Import map",
+    "export": "Export",
+    "exportName": "Export map",
+    "replaceWarning": "The current map will be discarded.",
+    "cancel": "Cancel"
   },
   "pushToTalk": {
     "unsupportedTitle": "This browser can’t transcribe speech",
@@ -59,7 +57,7 @@
     "resultWithFailure": "result: {{result}}, {{failure}}",
     "flagged": "flagged: {{kinds}}",
     "note": "(note: {{note}})",
-    "loaded": "loaded: {{fileName}}",
+    "imported": "imported: {{fileName}}",
     "error": "error: {{failure}}",
     "outcomes": {
       "applied": "applied",

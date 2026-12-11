@@ -32,16 +32,14 @@
   },
   "mapFile": {
     "bar": "Arquivo do mapa",
-    "load": "Abrir",
-    "loadName": "Abrir mapa",
-    "save": "Salvar",
-    "saved": "Salvo",
-    "saveNameEmpty": "Salvar mapa",
-    "saveNameUnsaved": "Salvar mapa, alterações não salvas",
-    "saveNameSaved": "Salvar mapa, todas as alterações salvas",
-    "replaceWarning": "Há alterações não salvas. Abrir outro mapa vai descartá-las.",
-    "cancel": "Cancelar",
-    "loadAnyway": "Abrir mesmo assim"
+    "newMap": "Novo mapa",
+    "newMapName": "Novo mapa",
+    "import": "Importar",
+    "importName": "Importar mapa",
+    "export": "Exportar",
+    "exportName": "Exportar mapa",
+    "replaceWarning": "O mapa atual será descartado.",
+    "cancel": "Cancelar"
   },
   "pushToTalk": {
     "unsupportedTitle": "Este navegador não transcreve fala",
@@ -59,7 +57,7 @@
     "resultWithFailure": "resultado: {{result}}, {{failure}}",
     "flagged": "marcado: {{kinds}}",
     "note": "(nota: {{note}})",
-    "loaded": "aberto: {{fileName}}",
+    "imported": "importado: {{fileName}}",
     "error": "erro: {{failure}}",
     "outcomes": {
       "applied": "aplicado",

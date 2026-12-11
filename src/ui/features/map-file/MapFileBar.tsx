@@ -3,30 +3,14 @@ import { useTranslation } from "react-i18next";
 import type { GraphStore } from "../../../editor/GraphStore";
 import { MapFileCodec } from "../../../editor/MapFileCodec";
 import type { Orchestrator } from "../../../orchestrator/Orchestrator";
-import checkIcon from "../../assets/icons/check.svg";
 import { saveJsonFile } from "../../browser-apis/SaveJsonFile";
-import { Icon } from "../../components/Icon";
 import { useGraphStoreState } from "../../hooks/UseGraphStoreState";
 import { useOrchestratorState } from "../../hooks/UseOrchestratorState";
 import { defaultMapFileName } from "./MapFileName";
 import "./MapFileBar.css";
-import { ReplaceMapDialog } from "./ReplaceMapDialog";
-import { saveButtonState, type SaveButtonStatus } from "./SaveButtonState";
-import { useLeavePageWarning } from "./UseLeavePageWarning";
+import { ReplaceMapDialog, type ReplaceMapAction } from "./ReplaceMapDialog";
 
 const codec = new MapFileCodec();
-
-const SAVE_LABEL_KEYS = {
-  empty: "mapFile.save",
-  unsaved: "mapFile.save",
-  saved: "mapFile.saved",
-} as const satisfies Record<SaveButtonStatus, string>;
-
-const SAVE_NAME_KEYS = {
-  empty: "mapFile.saveNameEmpty",
-  unsaved: "mapFile.saveNameUnsaved",
-  saved: "mapFile.saveNameSaved",
-} as const satisfies Record<SaveButtonStatus, string>;
 
 type MapFileBarProps = {
   readonly graphStore: GraphStore;
@@ -35,27 +19,30 @@ type MapFileBarProps = {
 
 export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
   const { t } = useTranslation();
-  const { graph, hasUnsavedChanges } = useGraphStoreState(graphStore);
+  const { graph } = useGraphStoreState(graphStore);
   const { status } = useOrchestratorState(orchestrator);
-  const saveButton = saveButtonState({ isMapEmpty: graph.nodes.length === 0, hasUnsavedChanges });
-  const [confirmingReplace, setConfirmingReplace] = useState(false);
+  const isMapEmpty = graph.nodes.length === 0;
+  const isIdle = status === "idle";
+  const [replaceAction, setReplaceAction] = useState<ReplaceMapAction | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  useLeavePageWarning(hasUnsavedChanges);
 
-  async function save() {
-    const savedGraph = graphStore.getGraph();
+  async function exportMap() {
     const savedAt = new Date();
-    const json = codec.encode(savedGraph, graphStore.getHistory(), savedAt);
+    const json = codec.encode(graphStore.getGraph(), graphStore.getHistory(), savedAt);
     try {
-      const outcome = await saveJsonFile(defaultMapFileName(savedAt), json);
-      if (outcome === "saved") graphStore.markSaved(savedGraph);
+      await saveJsonFile(defaultMapFileName(savedAt), json);
     } catch (error) {
       orchestrator.reportFailure({ code: "save-failed", detail: messageOf(error) });
     }
   }
 
-  function load() {
-    if (hasUnsavedChanges) setConfirmingReplace(true);
+  function importMap() {
+    if (isMapEmpty) openFilePicker();
+    else setReplaceAction("import");
+  }
+
+  function confirmReplace() {
+    if (replaceAction === "new-map") orchestrator.newMap();
     else openFilePicker();
   }
 
@@ -63,7 +50,7 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
     fileInputRef.current?.click();
   }
 
-  async function loadChosenFile(event: ChangeEvent<HTMLInputElement>) {
+  async function importChosenFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     input.value = "";
@@ -73,29 +60,36 @@ export function MapFileBar({ graphStore, orchestrator }: MapFileBarProps) {
 
   return (
     <section className="map-file-bar" aria-label={t("mapFile.bar")}>
-      <button type="button" className="map-file-button" aria-label={t("mapFile.loadName")} disabled={status !== "idle"} onClick={load}>
-        {t("mapFile.load")}
+      <button
+        type="button"
+        className="map-file-button"
+        aria-label={t("mapFile.newMapName")}
+        disabled={isMapEmpty || !isIdle}
+        onClick={() => setReplaceAction("new-map")}
+      >
+        {t("mapFile.newMap")}
+      </button>
+      <button type="button" className="map-file-button" aria-label={t("mapFile.importName")} disabled={!isIdle} onClick={importMap}>
+        {t("mapFile.import")}
       </button>
       <button
         type="button"
         className="map-file-button"
-        data-emphasized={saveButton.emphasized}
-        aria-label={t(SAVE_NAME_KEYS[saveButton.status])}
-        disabled={saveButton.disabled}
-        onClick={() => void save()}
+        aria-label={t("mapFile.exportName")}
+        disabled={isMapEmpty}
+        onClick={() => void exportMap()}
       >
-        {saveButton.status === "saved" && <Icon src={checkIcon} size={14} />}
-        {t(SAVE_LABEL_KEYS[saveButton.status])}
+        {t("mapFile.export")}
       </button>
       <input
         ref={fileInputRef}
         className="map-file-input"
         type="file"
         accept=".json,application/json"
-        onChange={(event) => void loadChosenFile(event)}
+        onChange={(event) => void importChosenFile(event)}
       />
-      {confirmingReplace && (
-        <ReplaceMapDialog onConfirm={openFilePicker} onClose={() => setConfirmingReplace(false)} />
+      {replaceAction !== null && (
+        <ReplaceMapDialog action={replaceAction} onConfirm={confirmReplace} onClose={() => setReplaceAction(null)} />
       )}
     </section>
   );

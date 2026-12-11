@@ -294,7 +294,7 @@ describe("GraphStore", () => {
   });
 
   describe("Map can be loaded from a file", () => {
-    it("when the state is replaced, then the map and history are the given ones and the map counts as saved", () => {
+    it("when the state is replaced, then the map and history are the given ones", () => {
       // given
       const store = storeWithFiveNodes();
 
@@ -302,7 +302,7 @@ describe("GraphStore", () => {
       store.replace(productWithSize, [EMPTY_GRAPH, productOnly]);
 
       // then
-      expect(store.getState()).toEqual({ graph: productWithSize, hasUnsavedChanges: false });
+      expect(store.getState()).toEqual({ graph: productWithSize });
       expect(store.getHistory()).toEqual([EMPTY_GRAPH, productOnly]);
     });
 
@@ -340,81 +340,6 @@ describe("GraphStore", () => {
 
       // then
       expect(result).toEqual({ ok: false, failure: { code: "nothing-to-undo" } });
-    });
-  });
-
-  describe("Unsaved changes are tracked", () => {
-    it("when the store starts, then its map counts as saved", () => {
-      // given
-      const store = new GraphStore(productWithSize);
-
-      // when
-      const state = store.getState();
-
-      // then
-      expect(state).toEqual({ graph: productWithSize, hasUnsavedChanges: false });
-    });
-
-    it("when an utterance is applied, then the map has unsaved changes", () => {
-      // given
-      const store = new GraphStore();
-
-      // when
-      store.apply([add("Product")]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: true });
-    });
-
-    it("when the map is marked saved, then it has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-
-      // when
-      store.markSaved(store.getGraph());
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: false });
-    });
-
-    it("when the map changed after the saved map was captured, then it still has unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const captured = store.getGraph();
-      store.apply([add("Discount", 1)]);
-
-      // when
-      store.markSaved(captured);
-
-      // then
-      expect(store.getState()).toEqual({ graph: store.getGraph(), hasUnsavedChanges: true });
-    });
-
-    it("when an utterance after a save is undone, then the map has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const saved = store.getGraph();
-      store.markSaved(saved);
-      store.apply([add("Discount", 1)]);
-
-      // when
-      store.apply([undo]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: saved, hasUnsavedChanges: false });
-    });
-
-    it("when an utterance after a save is rejected, then the map has no unsaved changes", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const saved = store.getGraph();
-      store.markSaved(saved);
-
-      // when
-      store.apply([add("Discount", 9)]);
-
-      // then
-      expect(store.getState()).toEqual({ graph: saved, hasUnsavedChanges: false });
     });
   });
 
@@ -475,19 +400,6 @@ describe("GraphStore", () => {
       expect(listener).not.toHaveBeenCalled();
     });
 
-    it("when the map is marked saved, then observers receive the saved state", () => {
-      // given
-      const store = storeWithFiveNodes();
-      const listener = vi.fn();
-      store.subscribe(listener);
-
-      // when
-      store.markSaved(store.getGraph());
-
-      // then
-      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: store.getGraph(), hasUnsavedChanges: false });
-    });
-
     it("when the state is replaced, then observers receive the loaded state", () => {
       // given
       const store = storeWithFiveNodes();
@@ -498,7 +410,7 @@ describe("GraphStore", () => {
       store.replace(productWithSize, []);
 
       // then
-      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: productWithSize, hasUnsavedChanges: false });
+      expect(listener).toHaveBeenCalledExactlyOnceWith({ graph: productWithSize });
     });
 
     it("when an observer unsubscribes, then it is no longer notified", () => {
