@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-export function useLeavePageWarning(hasUnsavedChanges: boolean): void {
+export function useLeavePageWarning(shouldWarn: boolean): void {
   useEffect(() => {
-    if (!hasUnsavedChanges) return;
+    if (!shouldWarn) return;
 
     function warn(event: BeforeUnloadEvent) {
       event.preventDefault();
@@ -10,5 +10,5 @@ export function useLeavePageWarning(hasUnsavedChanges: boolean): void {
 
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [hasUnsavedChanges]);
+  }, [shouldWarn]);
 }
