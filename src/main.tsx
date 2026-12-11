@@ -12,6 +12,7 @@ import { App } from "./ui/app/App";
 import { ApiKeyStorage } from "./ui/features/api-key/ApiKeyStorage";
 import { importApiKeyFromUrl } from "./ui/features/api-key/ImportApiKeyFromUrl";
 import { LanguageStorage } from "./ui/features/language/LanguageStorage";
+import { MicrophonePermission } from "./ui/features/microphone/MicrophonePermission";
 import { createI18n } from "./ui/i18n/I18n";
 
 const language = new LanguageStorage(navigator.language).get();
@@ -25,6 +26,10 @@ const inviteOutcome = importApiKeyFromUrl({
 });
 if (inviteOutcome === "invalid") window.alert(i18n.t("invite.invalid"));
 
+const microphonePermission = await MicrophonePermission.read({
+  permissions: navigator.permissions,
+  mediaDevices: navigator.mediaDevices,
+});
 const transcriber = new WebSpeechTranscriber();
 const graphStore = new GraphStore();
 const createInterpreter = (apiKey: string) => ClaudeInterpreter.withApiKey(apiKey);
@@ -34,6 +39,7 @@ createRoot(document.getElementById("root")!).render(
     <I18nextProvider i18n={i18n}>
       <App
         transcriber={transcriber}
+        microphonePermission={microphonePermission}
         graphStore={graphStore}
         createInterpreter={createInterpreter}
         Renderer={ReactFlowRenderer}

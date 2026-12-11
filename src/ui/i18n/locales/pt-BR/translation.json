@@ -47,6 +47,13 @@
     "unsupportedTitle": "Este navegador não transcreve fala",
     "unsupportedText": "Abra o Speakmap no Chrome, Edge ou Safari para mapear por voz."
   },
+  "microphone": {
+    "askTitle": "Permita o microfone",
+    "askText": "O Speakmap ouve enquanto você segura Espaço. O navegador vai pedir permissão.",
+    "allow": "Permitir microfone",
+    "blockedTitle": "O microfone está bloqueado",
+    "blockedText": "Permita o microfone para este site nas configurações do site do navegador, pelo ícone ao lado do endereço."
+  },
   "utteranceLog": {
     "open": "Abrir log de falas",
     "close": "Fechar log de falas",
