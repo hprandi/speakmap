@@ -50,6 +50,10 @@ export function orchestratorFailureToMessage(failure: OrchestratorFailure, t: TF
       return t("failures.loadWhileBusy");
     case "save-failed":
       return t("failures.saveFailed", { detail: failure.detail });
+    case "restore-failed":
+      return t("failures.restoreFailed", { failure: importMapFailureToMessage(failure.failure, t) });
+    case "store-failed":
+      return t("failures.storeFailed");
   }
 }
 

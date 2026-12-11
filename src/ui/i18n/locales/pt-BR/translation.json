@@ -128,6 +128,8 @@
     "unexpected": "Algo deu errado. Tente de novo.",
     "loadFailed": "Não foi possível abrir {{fileName}}: {{failure}}",
     "loadWhileBusy": "Não dá para abrir um mapa enquanto uma fala está em andamento.",
-    "saveFailed": "Não foi possível salvar o mapa: {{detail}}"
+    "saveFailed": "Não foi possível salvar o mapa: {{detail}}",
+    "restoreFailed": "Não foi possível restaurar o mapa salvo: {{failure}}",
+    "storeFailed": "O Speakmap não conseguiu salvar o mapa neste navegador. Exporte-o para guardar uma cópia."
   }
 }

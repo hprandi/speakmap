@@ -13,6 +13,8 @@ export type CycleFailure =
 export type MapFileFailure =
   | { readonly code: "load-failed"; readonly fileName: string; readonly failure: ImportMapFailure }
   | { readonly code: "load-while-busy" }
-  | { readonly code: "save-failed"; readonly detail: string };
+  | { readonly code: "save-failed"; readonly detail: string }
+  | { readonly code: "restore-failed"; readonly failure: ImportMapFailure }
+  | { readonly code: "store-failed"; readonly detail: string };
 
 export type OrchestratorFailure = CycleFailure | MapFileFailure;
