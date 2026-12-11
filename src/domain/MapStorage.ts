@@ -6,6 +6,6 @@ export type StoredMap = {
 };
 
 export type MapStorage = {
-  load(): StoredMap | undefined;
+  get(): StoredMap;
   save(graph: Graph, history: readonly Graph[]): void;
 };

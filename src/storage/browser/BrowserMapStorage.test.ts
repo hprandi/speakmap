@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Graph } from "../../domain/Graph";
+import { EMPTY_GRAPH, type Graph } from "../../domain/Graph";
 import { ErrorNoticeQueue } from "../../notices/ErrorNoticeQueue";
 import { BrowserMapStorage } from "./BrowserMapStorage";
 
@@ -23,7 +23,7 @@ const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, ne
 
 describe("BrowserMapStorage", () => {
   describe("Invalid stored map is discarded", () => {
-    it("when the stored map was written by a newer version, then nothing is loaded and a restore failure is noticed", () => {
+    it("when the stored map was written by a newer version, then the map is empty and a restore failure is noticed", () => {
       // given
       const storage = memoryStorage();
       storage.setItem(
@@ -31,13 +31,12 @@ describe("BrowserMapStorage", () => {
         JSON.stringify({ format: "speakmap-map", version: 2, savedAt: "2026-12-11T10:00:00.000Z", map: productOnly, history: [] }),
       );
       const notices = new ErrorNoticeQueue();
-      const mapStorage = new BrowserMapStorage(notices, storage);
 
       // when
-      const loaded = mapStorage.load();
+      const mapStorage = new BrowserMapStorage(notices, storage);
 
       // then
-      expect(loaded).toBeUndefined();
+      expect(mapStorage.get()).toEqual({ graph: EMPTY_GRAPH, history: [] });
       expect(notices.take()).toEqual([{ type: "map-restore-failed", failure: { code: "newer-version" } }]);
     });
   });

@@ -29,7 +29,7 @@ if (inviteOutcome === "invalid") window.alert(i18n.t("invite.invalid"));
 
 const transcriber = new WebSpeechTranscriber();
 const errorNotices = new ErrorNoticeQueue();
-const graphStore = GraphStore.open(new BrowserMapStorage(errorNotices));
+const graphStore = new GraphStore(new BrowserMapStorage(errorNotices));
 const createInterpreter = (apiKey: string) => ClaudeInterpreter.withApiKey(apiKey);
 
 createRoot(document.getElementById("root")!).render(

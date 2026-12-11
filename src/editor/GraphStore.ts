@@ -1,4 +1,4 @@
-import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
+import type { Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
 import type { ApplyFailure } from "../domain/ApplyFailure";
 import type { MapStorage } from "../domain/MapStorage";
@@ -10,39 +10,20 @@ export type GraphStoreState = {
 
 export type GraphListener = (state: GraphStoreState) => void;
 
-const NO_STORAGE: MapStorage = {
-  load: () => undefined,
-  save: () => {},
-};
-
 export class GraphStore {
-  private graph: Graph;
-  private history: Graph[];
-  private state: GraphStoreState;
-  private readonly listeners = new Set<GraphListener>();
-  private readonly applier: OperationApplier;
   private readonly storage: MapStorage;
+  private readonly applier: OperationApplier;
+  private readonly listeners = new Set<GraphListener>();
+  private state: GraphStoreState;
 
-  constructor(
-    graph: Graph = EMPTY_GRAPH,
-    history: readonly Graph[] = [],
-    applier: OperationApplier = new OperationApplier(),
-    storage: MapStorage = NO_STORAGE,
-  ) {
-    this.graph = graph;
-    this.history = [...history];
-    this.state = { graph };
-    this.applier = applier;
+  constructor(storage: MapStorage, applier: OperationApplier = new OperationApplier()) {
     this.storage = storage;
-  }
-
-  static open(storage: MapStorage, applier: OperationApplier = new OperationApplier()): GraphStore {
-    const stored = storage.load();
-    return new GraphStore(stored?.graph ?? EMPTY_GRAPH, stored?.history ?? [], applier, storage);
+    this.applier = applier;
+    this.state = { graph: storage.get().graph };
   }
 
   getGraph(): Graph {
-    return this.graph;
+    return this.storage.get().graph;
   }
 
   getState(): GraphStoreState {
@@ -50,12 +31,11 @@ export class GraphStore {
   }
 
   getHistory(): readonly Graph[] {
-    return [...this.history];
+    return [...this.storage.get().history];
   }
 
   replace(graph: Graph, history: readonly Graph[]): void {
-    this.history = [...history];
-    this.setCurrentGraph(graph);
+    this.change(graph, history);
   }
 
   subscribe(listener: GraphListener): () => void {
@@ -72,35 +52,34 @@ export class GraphStore {
   }
 
   private applyEdits(edits: readonly EditOperation[]): ApplyResult {
-    const result = this.applier.apply(this.graph, edits);
+    const { graph, history } = this.storage.get();
+    const result = this.applier.apply(graph, edits);
     if (!result.ok) return result;
 
-    this.history.push(this.graph);
-    this.setCurrentGraph(result.graph);
+    this.change(result.graph, [...history, graph]);
     return result;
   }
 
   private undoThenApply(edits: readonly EditOperation[]): ApplyResult {
-    const restored = this.history.at(-1);
+    const { history } = this.storage.get();
+    const restored = history.at(-1);
     if (restored === undefined) return this.reject({ code: "nothing-to-undo" });
 
     if (edits.length === 0) {
-      this.history.pop();
-      this.setCurrentGraph(restored);
+      this.change(restored, history.slice(0, -1));
       return { ok: true, graph: restored };
     }
 
     const result = this.applier.apply(restored, edits);
     if (!result.ok) return result;
 
-    this.setCurrentGraph(result.graph);
+    this.change(result.graph, history);
     return result;
   }
 
-  private setCurrentGraph(graph: Graph): void {
-    this.graph = graph;
+  private change(graph: Graph, history: readonly Graph[]): void {
+    this.storage.save(graph, history);
     this.state = { graph };
-    this.storage.save(this.graph, this.history);
     for (const listener of this.listeners) listener(this.state);
   }
 

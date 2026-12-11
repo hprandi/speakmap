@@ -6,6 +6,7 @@ import {
   type Interpreter,
 } from "../src/domain/Interpreter";
 import { GraphStore } from "../src/editor/GraphStore";
+import { InMemoryMapStorage } from "../src/storage/memory/InMemoryMapStorage";
 import type { CaseFile, EvalCase } from "./CaseFile";
 import { MapMatcher } from "./MapMatcher";
 
@@ -202,7 +203,7 @@ function grade(evalCase: EvalCase, answer: InterpretationResult | ModelFailure):
   if ("error" in answer) return unchanged(answer.error.message);
 
   const history = evalCase.previousGraph === undefined ? [] : [evalCase.previousGraph];
-  const store = new GraphStore(evalCase.inputGraph, history);
+  const store = new GraphStore(new InMemoryMapStorage(evalCase.inputGraph, history));
   const applied = store.apply(answer.operations);
   if (!applied.ok) return unchanged(`rejected: ${JSON.stringify(applied.failure)}`);
 

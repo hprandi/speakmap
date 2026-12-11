@@ -3,6 +3,7 @@ import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
 import { ErrorNoticeQueue } from "../notices/ErrorNoticeQueue";
 import { BrowserMapStorage } from "../storage/browser/BrowserMapStorage";
+import { InMemoryMapStorage } from "../storage/memory/InMemoryMapStorage";
 import { GraphStore } from "./GraphStore";
 
 function add(text: string, parentId?: number): Operation {
@@ -42,7 +43,7 @@ function memoryStorage(): MemoryStorage {
 }
 
 function openOn(storage: Storage): GraphStore {
-  return GraphStore.open(new BrowserMapStorage(new ErrorNoticeQueue(), storage));
+  return new GraphStore(new BrowserMapStorage(new ErrorNoticeQueue(), storage));
 }
 
 const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, nextId: 2 };
@@ -57,7 +58,7 @@ const productWithSize: Graph = {
 
 // Utterances: [1], [2], [3], then one utterance with [4, 5]. Node 5 has focus.
 function storeWithFiveNodes(): GraphStore {
-  const store = new GraphStore();
+  const store = new GraphStore(new InMemoryMapStorage());
   store.apply([add("Product")]);
   store.apply([add("Pricing", 1)]);
   store.apply([add("Monthly", 2)]);
@@ -69,7 +70,7 @@ describe("GraphStore", () => {
   describe("Map starts empty", () => {
     it("when created, then the map has no nodes and no focus", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const graph = store.getGraph();
@@ -179,7 +180,7 @@ describe("GraphStore", () => {
   describe("Store can start from a given state", () => {
     it("when created with a map, then the map is that map", () => {
       // given
-      const store = new GraphStore(productWithSize);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize));
 
       // when
       const graph = store.getGraph();
@@ -190,7 +191,7 @@ describe("GraphStore", () => {
 
     it("when created with a history and the utterance is an undo, then the map goes back to the last map of the history", () => {
       // given
-      const store = new GraphStore(productWithSize, [productOnly]);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize, [productOnly]));
 
       // when
       const result = store.apply([undo]);
@@ -204,7 +205,7 @@ describe("GraphStore", () => {
   describe("Operations from one utterance apply all or nothing", () => {
     it("when the operations are valid, then the map is replaced", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([add("Product")]);
@@ -278,7 +279,7 @@ describe("GraphStore", () => {
 
     it("when undoing past the oldest entry of the history, then nothing is left to undo", () => {
       // given
-      const store = new GraphStore(productWithSize, [productOnly]);
+      const store = new GraphStore(new InMemoryMapStorage(productWithSize, [productOnly]));
       store.apply([undo]);
 
       // when
@@ -333,7 +334,7 @@ describe("GraphStore", () => {
 
     it("when there is nothing to undo, then it is rejected and the map is unchanged", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([undo]);
@@ -345,7 +346,7 @@ describe("GraphStore", () => {
 
     it("when there is nothing to undo before other operations, then it is rejected", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
 
       // when
       const result = store.apply([undo, add("Product")]);
@@ -378,7 +379,7 @@ describe("GraphStore", () => {
   describe("Every applied utterance is kept for undo", () => {
     it("when utterances are applied, then the history holds the map before each, oldest first", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       store.apply([add("Product")]);
       const afterFirst = store.getGraph();
 
@@ -429,7 +430,7 @@ describe("GraphStore", () => {
 
     it("when a node is added after a replace, then it is labeled from the loaded next label", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       store.replace({ ...productWithSize, nextId: 7 }, []);
 
       // when
@@ -467,7 +468,7 @@ describe("GraphStore", () => {
   describe("Map changes are observable", () => {
     it("when an utterance is applied, then every observer receives the new state", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const first = vi.fn();
       const second = vi.fn();
       store.subscribe(first);
@@ -509,7 +510,7 @@ describe("GraphStore", () => {
 
     it("when a request is rejected, then observers are not notified", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const listener = vi.fn();
       store.subscribe(listener);
 
@@ -536,7 +537,7 @@ describe("GraphStore", () => {
 
     it("when an observer unsubscribes, then it is no longer notified", () => {
       // given
-      const store = new GraphStore();
+      const store = new GraphStore(new InMemoryMapStorage());
       const listener = vi.fn();
       const unsubscribe = store.subscribe(listener);
       unsubscribe();
