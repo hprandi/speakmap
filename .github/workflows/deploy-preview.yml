@@ -63,9 +63,10 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          tree_hash=$(git rev-parse 'HEAD^{tree}')
           npx wrangler versions upload \
             --preview-alias "pr-$PR_NUMBER" \
-            --tag "pr-$PR_NUMBER" \
+            --tag "$tree_hash" \
             --message "Preview of #$PR_NUMBER at ${HEAD_SHA::7}"
           # The alias URL stays the same for the whole pull request; the version URL is the fallback.
           url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // .preview_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")
