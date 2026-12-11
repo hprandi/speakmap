@@ -8,6 +8,7 @@ if (!logPath || !outputPath) {
 
 const { entries } = JSON.parse(readFileSync(logPath, "utf8"));
 const history = [];
+let previousGraphAfter;
 const cases = [];
 const left = [];
 
@@ -22,6 +23,11 @@ for (const entry of entries) {
     left.push(`${entry.id}: ${kind} entry`);
     continue;
   }
+
+  if (previousGraphAfter !== undefined && JSON.stringify(entry.graphBefore) !== JSON.stringify(previousGraphAfter)) {
+    history.length = 0;
+  }
+  previousGraphAfter = entry.graphAfter;
 
   const operations = entry.interpretation?.operations ?? [];
   const recordedUndo = operations[0]?.type === "undo";

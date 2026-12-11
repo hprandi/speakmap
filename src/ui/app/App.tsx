@@ -3,6 +3,7 @@ import type { Interpreter } from "../../domain/Interpreter";
 import type { RendererProps } from "../../domain/RendererProps";
 import type { Transcriber } from "../../domain/Transcriber";
 import type { GraphStore } from "../../editor/GraphStore";
+import type { ErrorNoticeQueue } from "../../notices/ErrorNoticeQueue";
 import { Orchestrator } from "../../orchestrator/Orchestrator";
 import { UtteranceLog } from "../../orchestrator/utterance-log/UtteranceLog";
 import { FloatingPanel } from "../components/FloatingPanel";
@@ -12,6 +13,7 @@ import { ApiKeyStorage } from "../features/api-key/ApiKeyStorage";
 import { Brand } from "../features/brand/Brand";
 import { StatusPill } from "../features/cycle/StatusPill";
 import { GraphView } from "../features/graph-view/GraphView";
+import { useErrorNotices } from "../features/error-notices/UseErrorNotices";
 import { MapFileBar } from "../features/map-file/MapFileBar";
 import { UnsupportedBrowserCard } from "../features/push-to-talk/UnsupportedBrowserCard";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
@@ -25,11 +27,12 @@ const apiKeyStorage = new ApiKeyStorage();
 export type AppProps = {
   readonly transcriber: Transcriber;
   readonly graphStore: GraphStore;
+  readonly errorNotices: ErrorNoticeQueue;
   readonly createInterpreter: (apiKey: string) => Interpreter;
   readonly Renderer: ComponentType<RendererProps>;
 };
 
-export function App({ transcriber, graphStore, createInterpreter, Renderer }: AppProps) {
+export function App({ transcriber, graphStore, errorNotices, createInterpreter, Renderer }: AppProps) {
   const [apiKey, setApiKey] = useState(() => apiKeyStorage.get());
   const [language, changeLanguage] = useAppLanguage();
   const supported = transcriber.isSupported();
@@ -47,6 +50,7 @@ export function App({ transcriber, graphStore, createInterpreter, Renderer }: Ap
     return { orchestrator, utteranceLog };
   }, [transcriber, graphStore, createInterpreter, apiKey]);
   usePushToTalk(orchestrator, language, supported && hasApiKey);
+  useErrorNotices(errorNotices);
 
   function saveApiKey(key: string) {
     apiKeyStorage.set(key);

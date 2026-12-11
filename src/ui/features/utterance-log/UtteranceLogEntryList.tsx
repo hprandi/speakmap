@@ -43,7 +43,7 @@ function MapLoadedEntryBlock({ entry }: { readonly entry: MapLoadedEntry }) {
       <header className="utterance-log-entry-header">
         <h3>{entry.id}</h3>
       </header>
-      <p>{t("utteranceLog.loaded", { fileName: entry.fileName })}</p>
+      <p>{t("utteranceLog.imported", { fileName: entry.fileName })}</p>
     </article>
   );
 }
