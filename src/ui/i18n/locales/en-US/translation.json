@@ -45,6 +45,13 @@
     "unsupportedTitle": "This browser can’t transcribe speech",
     "unsupportedText": "Open Speakmap in Chrome, Edge or Safari to map by voice."
   },
+  "microphone": {
+    "askTitle": "Allow the microphone",
+    "askText": "Speakmap listens while you hold Space. Your browser will ask for permission.",
+    "allow": "Allow microphone",
+    "blockedTitle": "The microphone is blocked",
+    "blockedText": "Allow it for this site in the browser’s site settings, from the icon next to the address."
+  },
   "utteranceLog": {
     "open": "Open utterance log",
     "close": "Close utterance log",
