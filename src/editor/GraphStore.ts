@@ -1,6 +1,7 @@
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
 import type { ApplyFailure } from "../domain/ApplyFailure";
+import type { MapStorage } from "../domain/MapStorage";
 import { OperationApplier, type ApplyResult, type EditOperation } from "./OperationApplier";
 
 export type GraphStoreState = {
@@ -9,22 +10,35 @@ export type GraphStoreState = {
 
 export type GraphListener = (state: GraphStoreState) => void;
 
+const NO_STORAGE: MapStorage = {
+  load: () => undefined,
+  save: () => {},
+};
+
 export class GraphStore {
   private graph: Graph;
   private history: Graph[];
   private state: GraphStoreState;
   private readonly listeners = new Set<GraphListener>();
   private readonly applier: OperationApplier;
+  private readonly storage: MapStorage;
 
   constructor(
     graph: Graph = EMPTY_GRAPH,
     history: readonly Graph[] = [],
     applier: OperationApplier = new OperationApplier(),
+    storage: MapStorage = NO_STORAGE,
   ) {
     this.graph = graph;
     this.history = [...history];
     this.state = { graph };
     this.applier = applier;
+    this.storage = storage;
+  }
+
+  static open(storage: MapStorage, applier: OperationApplier = new OperationApplier()): GraphStore {
+    const stored = storage.load();
+    return new GraphStore(stored?.graph ?? EMPTY_GRAPH, stored?.history ?? [], applier, storage);
   }
 
   getGraph(): Graph {
@@ -86,6 +100,7 @@ export class GraphStore {
   private setCurrentGraph(graph: Graph): void {
     this.graph = graph;
     this.state = { graph };
+    this.storage.save(this.graph, this.history);
     for (const listener of this.listeners) listener(this.state);
   }
 

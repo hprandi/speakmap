@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { EMPTY_GRAPH, type Graph } from "../domain/Graph";
 import type { Operation } from "../domain/Operation";
+import { ErrorNoticeQueue } from "../notices/ErrorNoticeQueue";
+import { BrowserMapStorage } from "../storage/browser/BrowserMapStorage";
 import { GraphStore } from "./GraphStore";
 
 function add(text: string, parentId?: number): Operation {
@@ -19,6 +21,28 @@ const undo: Operation = { type: "undo" };
 
 function idsOf(graph: Graph): number[] {
   return graph.nodes.map((node) => node.id);
+}
+
+type MemoryStorage = Storage & { failWrites: boolean; writes: number };
+
+function memoryStorage(): MemoryStorage {
+  const items = new Map<string, string>();
+  const storage = {
+    failWrites: false,
+    writes: 0,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem(key: string, value: string) {
+      if (storage.failWrites) throw new Error("The quota has been exceeded.");
+      storage.writes++;
+      items.set(key, value);
+    },
+    removeItem: (key: string) => void items.delete(key),
+  };
+  return storage as unknown as MemoryStorage;
+}
+
+function openOn(storage: Storage): GraphStore {
+  return GraphStore.open(new BrowserMapStorage(new ErrorNoticeQueue(), storage));
 }
 
 const productOnly: Graph = { nodes: [{ id: 1, text: "Product" }], focusId: 1, nextId: 2 };
@@ -52,6 +76,103 @@ describe("GraphStore", () => {
 
       // then
       expect(graph).toEqual(EMPTY_GRAPH);
+    });
+
+    it("when opened with nothing stored, then the map is empty", () => {
+      // given
+      const storage = memoryStorage();
+
+      // when
+      const store = openOn(storage);
+
+      // then
+      expect(store.getGraph()).toEqual(EMPTY_GRAPH);
+    });
+  });
+
+  describe("Map is stored after every change", () => {
+    it("when an utterance is applied, then reopening shows the map", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+
+      // when
+      store.apply([add("Product")]);
+
+      // then
+      expect(openOn(storage).getGraph()).toEqual(productOnly);
+    });
+
+    it("when an utterance is undone, then reopening shows the map before it", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+      store.apply([add("Product")]);
+      store.apply([add("Size", 1)]);
+
+      // when
+      store.apply([undo]);
+
+      // then
+      expect(openOn(storage).getGraph()).toEqual(productOnly);
+    });
+
+    it("when the map is replaced, then reopening shows the new map and history", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+
+      // when
+      store.replace(productWithSize, [EMPTY_GRAPH, productOnly]);
+
+      // then
+      const reopened = openOn(storage);
+      expect(reopened.getGraph()).toEqual(productWithSize);
+      expect(reopened.getHistory()).toEqual([EMPTY_GRAPH, productOnly]);
+    });
+
+    it("when the store opens or an utterance is rejected, then nothing is written", () => {
+      // given
+      const storage = memoryStorage();
+      storage.setItem("speakmap.map", "not json");
+      storage.writes = 0;
+
+      // when
+      const store = openOn(storage);
+      store.apply([add("Size", 9)]);
+
+      // then
+      expect(storage.writes).toBe(0);
+    });
+  });
+
+  describe("Stored map is restored when the app opens", () => {
+    it("when opened on a stored map, then its map, focus and undo history are restored", () => {
+      // given
+      const storage = memoryStorage();
+      openOn(storage).replace(productWithSize, [EMPTY_GRAPH, productOnly]);
+
+      // when
+      const store = openOn(storage);
+
+      // then
+      expect(store.getGraph()).toEqual(productWithSize);
+      expect(store.apply([undo])).toEqual({ ok: true, graph: productOnly });
+    });
+  });
+
+  describe("A failed write is reported once", () => {
+    it("when the map cannot be stored, then the map keeps the change", () => {
+      // given
+      const storage = memoryStorage();
+      const store = openOn(storage);
+      storage.failWrites = true;
+
+      // when
+      store.apply([add("Product")]);
+
+      // then
+      expect(store.getGraph()).toEqual(productOnly);
     });
   });
 

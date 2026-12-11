@@ -4,9 +4,9 @@ import { I18nextProvider } from "react-i18next";
 import "./ui/theme/Fonts.css";
 import "./ui/theme/Tokens.css";
 import "./ui/theme/Base.css";
-import { MapAutosave } from "./editor/autosave/MapAutosave";
-import { MapStorage } from "./editor/autosave/MapStorage";
 import { GraphStore } from "./editor/GraphStore";
+import { ErrorNoticeQueue } from "./notices/ErrorNoticeQueue";
+import { BrowserMapStorage } from "./storage/browser/BrowserMapStorage";
 import { ClaudeInterpreter } from "./interpreter/claude/ClaudeInterpreter";
 import { ReactFlowRenderer } from "./renderer/react-flow/ReactFlowRenderer";
 import { WebSpeechTranscriber } from "./transcriber/web-speech/WebSpeechTranscriber";
@@ -28,9 +28,8 @@ const inviteOutcome = importApiKeyFromUrl({
 if (inviteOutcome === "invalid") window.alert(i18n.t("invite.invalid"));
 
 const transcriber = new WebSpeechTranscriber();
-const graphStore = new GraphStore();
-const mapAutosave = new MapAutosave(new MapStorage(), graphStore);
-mapAutosave.restore();
+const errorNotices = new ErrorNoticeQueue();
+const graphStore = GraphStore.open(new BrowserMapStorage(errorNotices));
 const createInterpreter = (apiKey: string) => ClaudeInterpreter.withApiKey(apiKey);
 
 createRoot(document.getElementById("root")!).render(
@@ -39,7 +38,7 @@ createRoot(document.getElementById("root")!).render(
       <App
         transcriber={transcriber}
         graphStore={graphStore}
-        mapAutosave={mapAutosave}
+        errorNotices={errorNotices}
         createInterpreter={createInterpreter}
         Renderer={ReactFlowRenderer}
       />
