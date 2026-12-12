@@ -18,6 +18,9 @@ import { MapFileBar } from "../features/map-file/MapFileBar";
 import { UnsupportedBrowserCard } from "../features/push-to-talk/UnsupportedBrowserCard";
 import { usePushToTalk } from "../features/push-to-talk/UsePushToTalk";
 import { LanguageSelector } from "../features/language/LanguageSelector";
+import { MicrophoneCard } from "../features/microphone/MicrophoneCard";
+import type { MicrophonePermission } from "../features/microphone/MicrophonePermission";
+import { useMicrophonePermission } from "../features/microphone/UseMicrophonePermission";
 import { useAppLanguage } from "../features/language/UseAppLanguage";
 import { UtteranceLogPanel } from "../features/utterance-log/UtteranceLogPanel";
 import "./App.css";
@@ -26,18 +29,34 @@ const apiKeyStorage = new ApiKeyStorage();
 
 export type AppProps = {
   readonly transcriber: Transcriber;
+  readonly microphonePermission: MicrophonePermission;
   readonly graphStore: GraphStore;
   readonly errorNotices: ErrorNoticeQueue;
   readonly createInterpreter: (apiKey: string) => Interpreter;
   readonly Renderer: ComponentType<RendererProps>;
 };
 
-export function App({ transcriber, graphStore, errorNotices, createInterpreter, Renderer }: AppProps) {
+export function App({
+  transcriber,
+  microphonePermission,
+  graphStore,
+  errorNotices,
+  createInterpreter,
+  Renderer,
+}: AppProps) {
   const [apiKey, setApiKey] = useState(() => apiKeyStorage.get());
   const [language, changeLanguage] = useAppLanguage();
   const supported = transcriber.isSupported();
   const hasApiKey = apiKey !== null;
-  const card = !supported ? <UnsupportedBrowserCard /> : !hasApiKey ? <ApiKeyCard onSave={saveApiKey} /> : null;
+  const microphoneState = useMicrophonePermission(microphonePermission);
+  const microphoneMissing = microphoneState === "prompt" || microphoneState === "denied";
+  const card = !supported ? (
+    <UnsupportedBrowserCard />
+  ) : !hasApiKey ? (
+    <ApiKeyCard onSave={saveApiKey} />
+  ) : microphoneMissing ? (
+    <MicrophoneCard permission={microphonePermission} blocked={microphoneState === "denied"} />
+  ) : null;
 
   const { orchestrator, utteranceLog } = useMemo(() => {
     const utteranceLog = new UtteranceLog();
@@ -49,7 +68,7 @@ export function App({ transcriber, graphStore, errorNotices, createInterpreter, 
     });
     return { orchestrator, utteranceLog };
   }, [transcriber, graphStore, createInterpreter, apiKey]);
-  usePushToTalk(orchestrator, language, supported && hasApiKey);
+  usePushToTalk(orchestrator, language, card === null);
   useErrorNotices(errorNotices);
 
   function saveApiKey(key: string) {

@@ -1,0 +1,10 @@
+.microphone-card-allow {
+  align-self: flex-start;
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-text-primary);
+  color: var(--color-background-canvas);
+  font-weight: var(--font-weight-semibold);
+}
